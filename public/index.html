@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0F525D" />
+  <meta name="theme-color" content="#FFFFFF" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>ERC_gies2026</title>
@@ -75,7 +75,7 @@
     }
 
     html, body {
-      height: 100%;
+      min-height: 100%;
       font-family: var(--font-rounded);
       background: var(--bg-desktop);
       color: var(--text-main);
@@ -99,8 +99,38 @@
       background: linear-gradient(180deg, #F4FAFC 0%, #EAF4F7 72%, #E1F0F4 100%);
       display: flex;
       flex-direction: column;
-      overflow: hidden;
+      overflow: clip;
       isolation: isolate;
+    }
+
+    /* Fixed / Sticky Top White Institutional Brand Bar (HKMU NHS Logo) */
+    .top-brand-bar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      width: 100%;
+      background: #FFFFFF;
+      padding: calc(env(safe-area-inset-top, 0px) + 8px) 16px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid rgba(14, 80, 91, 0.10);
+      box-shadow: 0 3px 12px rgba(10, 48, 56, 0.08);
+      flex-shrink: 0;
+    }
+
+    .top-brand-logo {
+      display: block;
+      width: auto;
+      max-width: 100%;
+      height: 36px;
+      object-fit: contain;
+    }
+
+    @media (max-width: 360px) {
+      .top-brand-logo {
+        height: 30px;
+      }
     }
 
     @media (min-width: 481px) {
@@ -139,7 +169,7 @@
     .header-bg {
       position: relative;
       background: linear-gradient(155deg, #0D4B56 0%, #125E6A 58%, #166D79 100%);
-      padding: calc(env(safe-area-inset-top, 0px) + 14px) 20px 44px;
+      padding: 12px 20px 44px;
       color: #FFFFFF;
       overflow: hidden;
       flex-shrink: 0;
@@ -1096,6 +1126,20 @@
       justify-content: center;
     }
 
+    .stamp-slot[data-index="1"] .stamp-word {
+      font-size: 13px;
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+    }
+
+    body.font-large .stamp-slot[data-index="1"] .stamp-word {
+      font-size: 14px;
+    }
+
+    body.font-xlarge .stamp-slot[data-index="1"] .stamp-word {
+      font-size: 16px;
+    }
+
     .stamp-form-icon {
       width: 30px;
       height: 30px;
@@ -1835,7 +1879,7 @@
     /* Toast Micro-notification */
     .toast {
       position: fixed;
-      top: calc(env(safe-area-inset-top, 0px) + 18px);
+      top: calc(env(safe-area-inset-top, 0px) + 62px);
       left: 50%;
       transform: translateX(-50%) translateY(-20px) scale(0.92);
       background: rgba(14, 59, 68, 0.94);
@@ -2026,6 +2070,124 @@
       box-shadow: 0 5px 14px rgba(42, 169, 198, 0.28);
       transform: scale(1.03);
     }
+
+    /* ================= DYNAMIC MULTI-QUESTION SURVEY BLOCKS (GOOGLE SHEETS) ================= */
+    .survey-questions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .survey-q-block {
+      padding-bottom: 14px;
+      border-bottom: 1px dashed #D6E8EE;
+      transition: background-color 0.25s ease;
+    }
+
+    .survey-q-block:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .survey-q-block.has-error {
+      background: #FFF5F5;
+      border-radius: 12px;
+      padding: 10px;
+      border: 1.5px solid #F2A8A3;
+      animation: fieldShake 0.36s ease;
+    }
+
+    .survey-q-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .survey-q-block .activity-question {
+      margin-bottom: 0;
+    }
+
+    .survey-q-tag {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #E9F6FA;
+      color: #167796;
+    }
+
+    .scale-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .scale-btn {
+      min-height: 46px;
+      border-radius: 14px;
+      border: 2px solid #D8EBF0;
+      background: #FFFFFF;
+      color: var(--teal-dark);
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s var(--spring);
+    }
+
+    .scale-btn:active {
+      transform: scale(0.93);
+    }
+
+    .scale-btn.selected {
+      border-color: #28A3D0;
+      background: linear-gradient(135deg, #259BD9, #4ECA9F);
+      color: #FFFFFF;
+      box-shadow: 0 5px 14px rgba(42, 169, 198, 0.28);
+      transform: scale(1.05);
+    }
+
+    .scale-anchors {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .survey-text-input {
+      width: 100%;
+      min-height: 76px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      border: 2px solid #D8EBF0;
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-size: 14px;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .survey-text-input:focus {
+      border-color: #2BA5D2;
+      box-shadow: 0 0 0 3px rgba(43, 165, 210, 0.14);
+    }
+
+    body.font-large .scale-btn { min-height: 52px; font-size: 20px; }
+    body.font-large .scale-anchors { font-size: 13.5px; }
+    body.font-large .survey-text-input { font-size: 16.5px; }
+    body.font-xlarge .scale-btn { min-height: 58px; font-size: 23px; }
+    body.font-xlarge .scale-anchors { font-size: 15.5px; }
+    body.font-xlarge .survey-text-input { font-size: 19px; }
 
     /* ================= STAFF PIN GATE (STEP 1: 1234) ================= */
     .staff-step {
@@ -2661,20 +2823,58 @@
     .age-calc-badge {
       display: none;
       align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 12px;
-      background: #E8F9F3;
-      border: 1px solid #B5E8D6;
-      color: #0F765B;
-      font-size: 13px;
-      font-weight: 700;
-      animation: viewFadeIn 0.25s var(--ease-out);
+      padding: 0 2px;
+      margin-top: -2px;
+      background: transparent;
+      border: none;
+      color: #7D939B;
+      font-size: 12.5px;
+      font-weight: 500;
+      line-height: 1.4;
+      animation: viewFadeIn 0.2s var(--ease-out);
     }
 
     .age-calc-badge.visible {
-      display: inline-flex;
+      display: block;
     }
+
+    /* ================= PAGE 2 USER 3-DIGIT SERIAL NUMBER COLUMN ================= */
+    .user-serial-bar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 14px;
+      margin-bottom: 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .user-serial-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.88);
+      letter-spacing: 0.03em;
+    }
+
+    .user-serial-value {
+      font-size: 17px;
+      font-weight: 900;
+      color: #9BF7D9;
+      letter-spacing: 0.12em;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 1px 6px rgba(6, 36, 43, 0.25);
+    }
+
+    body.font-large .user-serial-label { font-size: 15.5px; }
+    body.font-large .user-serial-value { font-size: 20px; }
+    body.font-xlarge .user-serial-label { font-size: 18px; }
+    body.font-xlarge .user-serial-value { font-size: 23px; }
 
     /* ================= SENIOR-FRIENDLY FONT SIZE MODES (大 / 更大) ================= */
     body.font-large .brand-title { font-size: 21px; }
@@ -2793,6 +2993,15 @@
 
   <main class="app-shell" aria-label="樂齡科技博覽展覽活動2026 手機電子印花卡">
 
+    <!-- Sticky White Institutional Logo Header (Pinned at Top Across All Views) -->
+    <div class="top-brand-bar">
+      <img
+        src="./assets/hkmu-nhs-logo.png"
+        alt="香港都會大學 護理及健康學院 Hong Kong Metropolitan University School of Nursing and Health Sciences"
+        class="top-brand-logo"
+      />
+    </div>
+
     <!-- ==================== VIEW 1: ENTRY REGISTRATION ==================== -->
     <div class="view-screen" id="onboardingView">
       <header class="header-bg onboarding-header">
@@ -2817,7 +3026,6 @@
 
         <div class="welcome-hero">
           <h2 class="welcome-hero-title" id="welcomeTitle">歡迎參加電子印花活動！</h2>
-          <p class="welcome-hero-sub" id="welcomeSub">請先填寫您的名稱與性別（年齡選填），系統將為您建立專屬內部編號與印花卡。</p>
         </div>
       </header>
 
@@ -2893,13 +3101,13 @@
             <span class="field-error-msg" id="genderErrorMsg">請先圈選您的性別</span>
           </div>
 
-          <img src="./assets/wave.png" alt="" class="deco-wave-divider" />
-
-          <!-- Optional: Age or Birth Year (auto-calculates age) -->
+          <!-- Required: Single Column Age or Birth Year (auto-calculates age in subtle gray text) -->
           <div class="form-field">
             <div class="field-label-row">
-              <label for="userAgeInput" class="field-label" id="ageLabelText">年齡 / 出生年份</label>
-              <span class="opt-tag" id="ageOptionalTag">選填</span>
+              <label for="userAgeInput" class="field-label">
+                <span id="ageLabelText">年齡 / 出生年份</span>
+                <span class="req-star">*</span>
+              </label>
             </div>
             <input
               type="text"
@@ -2911,7 +3119,7 @@
               placeholder="可填年齡（如 68）或出生年份（如 1958）"
             />
             <span class="age-calc-badge" id="ageCalcBadge" aria-live="polite"></span>
-            <span class="field-error-msg" id="ageErrorMsg">請輸入有效年齡（1–120）或出生年份（1906–2026），或留空</span>
+            <span class="field-error-msg" id="ageErrorMsg">請輸入年齡（1–120）或 4 位數出生年份（1906–2026）</span>
           </div>
 
           <button type="submit" class="cta-btn" id="startCollectBtn">
@@ -2963,6 +3171,12 @@
               <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
             </svg>
           </button>
+        </div>
+
+        <!-- User 3-Digit Pure Numeric Sequential Serial Number Column -->
+        <div class="user-serial-bar" id="userSerialBar" aria-live="polite">
+          <span class="user-serial-label" id="page2SerialLabel">用戶編號</span>
+          <span class="user-serial-value" id="page2UserSerial">001</span>
         </div>
 
         <section class="progress-section" aria-label="印花進度">
@@ -3183,11 +3397,13 @@
           </div>
         </div>
 
-        <!-- Edit Age / Birth Year -->
+        <!-- Edit Single Column Required Age / Birth Year -->
         <div class="form-field">
           <div class="field-label-row">
-            <label for="editAgeInput" class="field-label" id="editAgeLabelText">年齡 / 出生年份</label>
-            <span class="opt-tag" id="editAgeOptionalTag">選填</span>
+            <label for="editAgeInput" class="field-label">
+              <span id="editAgeLabelText">年齡 / 出生年份</span>
+              <span class="req-star">*</span>
+            </label>
           </div>
           <input
             type="text"
@@ -3199,7 +3415,7 @@
             placeholder="可填年齡（如 68）或出生年份（如 1958）"
           />
           <span class="age-calc-badge" id="editAgeCalcBadge" aria-live="polite"></span>
-          <span class="field-error-msg" id="editAgeErrorMsg">請輸入有效年齡（1–120）或出生年份（1906–2026），或留空</span>
+          <span class="field-error-msg" id="editAgeErrorMsg">請輸入年齡（1–120）或 4 位數出生年份（1906–2026）</span>
         </div>
 
         <div class="staff-actions-row">
@@ -3558,6 +3774,7 @@
       const STAFF_TEST_PIN = "1234";
       const STORAGE_KEY = "city_go_collect_state_v4";
       const VERIFIED_LOG_KEY = "city_go_collect_verified_records_v1";
+      const SURVEY_CACHE_KEY = "erc_gies2026_surveys_cache_v1";
 
       /**
        * 後端自動寫入 Google Drive / CSV 設定：
@@ -3565,7 +3782,7 @@
        * - 若僅於本機雙擊 `file://` 測試且想直接寫入 Google Drive，可選擇性於此填入 Google Apps Script Web App URL。
        */
       const NETLIFY_SYNC_ENDPOINT = "/api/sync-record";
-      const DIRECT_GOOGLE_SCRIPT_URL = "";
+      const DIRECT_GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby5165fvfC55tg-g2s0XLXyia308m-wPYwDYzhJRKHzxPSxOZ-8f-nMr9yVnhUtpbvG/exec";
 
       // Complete Bilingual Dictionary (Traditional Chinese / English)
       const I18N = {
@@ -3582,11 +3799,11 @@
           genderError: "請先圈選您的性別",
           genderOptions: { male: "男", female: "女", other: "不透露" },
           ageLabel: "年齡 / 出生年份",
-          ageOptional: "選填（可不填）",
           agePlaceholder: "可填年齡（如 68）或出生年份（如 1958）",
-          ageError: "請輸入有效年齡（1–120）或出生年份（1906–2026），或留空",
-          ageAutoCalc: (year, age) => `✨ 出生年份 ${year} → 自動計算年齡：${age} 歲`,
+          ageError: "請輸入年齡（1–120）或 4 位數出生年份（1906–2026）",
+          ageAutoCalc: (year, age) => `自動計算年齡：${age}歲`,
           ageNotProvided: "未填寫",
+          page2SerialLabel: "用戶編號",
           fontLabels: { normal: "標準", large: "大", xlarge: "更大" },
           fontChangedToast: (label) => `字體已切換為「${label}」`,
           startBtnMain: "開始收集印花",
@@ -3614,14 +3831,14 @@
             },
             {
               key: "survey1",
-              shortName: "問卷一",
-              caption: "問卷一",
-              badge: "第 2 站 · 活動問卷（一）",
-              title: "活動問卷（一）",
+              shortName: "太極電玩調查",
+              caption: "太極電玩調查",
+              badge: "第 2 站 · 太極電玩調查",
+              title: "太極電玩調查",
               sub: "填寫簡短回饋即可獲得第 2 個印花（題目可再調整）",
               question: "請問您目前對本次活動與太極體驗的滿意度？",
               choices: ["非常滿意", "滿意", "普通", "還可更好"],
-              completeBtn: "送出問卷一並蓋印"
+              completeBtn: "送出太極電玩調查並蓋印"
             },
             {
               key: "survey2",
@@ -3642,7 +3859,7 @@
           rulesTitleMain: "活動對應說明",
           rulesTitleSub: "",
           rules: [
-            "第 1 個印花「太極體驗」須由現場工作人員輸入內部密碼核算蓋印；第 2、3 個對應「問卷一」與「問卷二」。",
+            "第 1 個印花「太極體驗」須由現場工作人員輸入內部密碼核算蓋印；第 2、3 個對應「太極電玩調查」與「問卷二」。",
             "每次蓋印系統皆會自動記錄精確時間，並綁定您的專屬內部用戶編號作活動分析。",
             "集齊後請出示畫面交由現場人員輸入密碼核算，完成後即可下載印花卡圖片留作憑證。"
           ],
@@ -3725,8 +3942,8 @@
             "年齡",
             "印花進度",
             "印花1(太極)時間",
-            "印花2(問卷一)時間",
-            "問卷一回覆",
+            "印花2(太極電玩調查)時間",
+            "太極電玩調查回覆",
             "印花3(問卷二)時間",
             "問卷二回覆",
             "人員認證時間",
@@ -3768,11 +3985,11 @@
           genderError: "Please select your gender",
           genderOptions: { male: "Male", female: "Female", other: "Other" },
           ageLabel: "Age / Birth Year",
-          ageOptional: "Optional",
           agePlaceholder: "Age (e.g. 68) or Birth Year (e.g. 1958)",
-          ageError: "Enter a valid age (1–120) or birth year (1906–2026), or leave blank",
-          ageAutoCalc: (year, age) => `✨ Birth year ${year} → Auto-calculated age: ${age}`,
+          ageError: "Please enter age (1–120) or 4-digit birth year (1906–2026)",
+          ageAutoCalc: (year, age) => `Auto-calculated age: ${age}`,
           ageNotProvided: "Not provided",
+          page2SerialLabel: "User ID",
           fontLabels: { normal: "Std", large: "Large", xlarge: "XL" },
           fontChangedToast: (label) => `Font size set to ${label}`,
           startBtnMain: "Start Collecting",
@@ -3800,14 +4017,14 @@
             },
             {
               key: "survey1",
-              shortName: "Survey 1",
-              caption: "Survey 1",
-              badge: "Station 2 · Survey 1",
-              title: "Event Survey 1",
+              shortName: "Tai Chi Game Survey",
+              caption: "Tai Chi Game Survey",
+              badge: "Station 2 · Tai Chi Game Survey",
+              title: "Tai Chi Game Survey",
               sub: "Quick feedback to collect Stamp #2 (questions customizable)",
               question: "How satisfied are you with the event & Tai Chi experience so far?",
               choices: ["Very Satisfied", "Satisfied", "Neutral", "Could Improve"],
-              completeBtn: "Submit Survey 1 & Stamp"
+              completeBtn: "Submit & Stamp"
             },
             {
               key: "survey2",
@@ -3828,7 +4045,7 @@
           rulesTitleMain: "Activity Guide",
           rulesTitleSub: "Info",
           rules: [
-            "Stamp 1 (Tai Chi) requires event staff internal PIN verification; Stamps 2 & 3 are Survey 1 and Survey 2.",
+            "Stamp 1 (Tai Chi) requires event staff internal PIN verification; Stamps 2 & 3 are Tai Chi Game Survey and Survey 2.",
             "Each stamp automatically records its exact timestamp under your internal User ID for analytics.",
             "Show this screen to event staff for PIN verification, then download your stamp card image as proof."
           ],
@@ -3911,8 +4128,8 @@
             "Age",
             "Progress",
             "Stamp 1 (Tai Chi) Time",
-            "Stamp 2 (Survey 1) Time",
-            "Survey 1 Answer",
+            "Stamp 2 (Tai Chi Game Survey) Time",
+            "Tai Chi Game Survey Answer",
             "Stamp 3 (Survey 2) Time",
             "Survey 2 Answer",
             "Verified At",
@@ -3956,7 +4173,23 @@
       }
 
       function generateUserId() {
-        return String(Math.floor(Math.random() * 10000)).padStart(4, "0");
+        try {
+          const key = "erc_gies2026_local_seq_v1";
+          const next = (parseInt(localStorage.getItem(key) || "0", 10) || 0) + 1;
+          localStorage.setItem(key, String(next));
+          return String(next).padStart(3, "0");
+        } catch (_) {
+          return "001";
+        }
+      }
+
+      function computeAgeGroupCode(ageValue) {
+        const n = Number(ageValue);
+        if (!ageValue || isNaN(n) || n <= 0) return "";
+        if (n < 60) return "AG1_UNDER60";
+        if (n <= 69) return "AG2_60_69";
+        if (n <= 79) return "AG3_70_79";
+        return "AG4_80PLUS";
       }
 
       function createFreshState(lang = "zh", fontSize = "normal") {
@@ -3970,6 +4203,7 @@
             gender: "",
             age: "",
             birthYear: "",
+            ageGroupCode: "",
             registeredAt: ""
           },
           stamps: [null, null, null],
@@ -3989,18 +4223,20 @@
             const parsed = JSON.parse(raw);
             if (parsed && Array.isArray(parsed.stamps) && parsed.stamps.length === TOTAL_POINTS) {
               const validSizes = ["normal", "large", "xlarge"];
+              const loadedAge = parsed.user?.age || "";
               return {
                 lang: parsed.lang === "en" ? "en" : "zh",
                 fontSize: validSizes.includes(parsed.fontSize) ? parsed.fontSize : "normal",
                 registered: Boolean(parsed.registered && parsed.user && parsed.user.name && parsed.user.gender),
                 user: {
-                  id: /^\d{4}$/.test(String(parsed.user?.id || ""))
+                  id: /^\d{3,5}$/.test(String(parsed.user?.id || ""))
                     ? String(parsed.user.id)
                     : (parsed.registered ? generateUserId() : ""),
                   name: parsed.user?.name || "",
                   gender: parsed.user?.gender || "",
-                  age: parsed.user?.age || "",
+                  age: loadedAge,
                   birthYear: parsed.user?.birthYear || "",
+                  ageGroupCode: parsed.user?.ageGroupCode || computeAgeGroupCode(loadedAge),
                   registeredAt: parsed.user?.registeredAt || ""
                 },
                 stamps: parsed.stamps,
@@ -4028,7 +4264,89 @@
       let activeActivityIndex = -1;
       let pendingCancelStampIndex = -1;
       let selectedChoiceDraft = "";
+      let surveyDraftAnswers = {};
+      let dynamicSurveys = loadCachedSurveys();
       let pinBuffer = "";
+
+      function escapeHtml(str) {
+        return String(str === null || str === undefined ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function loadCachedSurveys() {
+        try {
+          const raw = localStorage.getItem(SURVEY_CACHE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && (Array.isArray(parsed.survey1) || Array.isArray(parsed.survey2))) {
+              return {
+                survey1: Array.isArray(parsed.survey1) ? parsed.survey1 : [],
+                survey2: Array.isArray(parsed.survey2) ? parsed.survey2 : []
+              };
+            }
+          }
+        } catch (_) {}
+        return { survey1: [], survey2: [] };
+      }
+
+      function getQuestionsForStation(stationKey) {
+        const list = dynamicSurveys && Array.isArray(dynamicSurveys[stationKey]) ? dynamicSurveys[stationKey] : [];
+        if (list.length > 0) return list;
+
+        // Fallback to built-in default question when offline or sheet has no rows for this station
+        const idx = stationKey === "survey1" ? 1 : 2;
+        return [
+          {
+            qNo: 1,
+            type: "single",
+            required: true,
+            questionZh: I18N.zh.activities[idx].question,
+            optionsZh: I18N.zh.activities[idx].choices,
+            questionEn: I18N.en.activities[idx].question,
+            optionsEn: I18N.en.activities[idx].choices
+          }
+        ];
+      }
+
+      async function fetchDynamicSurveysFromSheets() {
+        const useNetlify = isNetlifyHosted();
+        let data = null;
+        try {
+          if (useNetlify) {
+            const res = await fetch(`${NETLIFY_SYNC_ENDPOINT}?action=questions`, { method: "GET", cache: "no-store" });
+            const parsed = await res.json().catch(() => null);
+            if (res.ok && parsed && parsed.ok && parsed.surveys) {
+              data = parsed;
+            }
+          }
+          if (!data && DIRECT_GOOGLE_SCRIPT_URL) {
+            const res = await fetch(`${DIRECT_GOOGLE_SCRIPT_URL}?action=questions`, { method: "GET", redirect: "follow" });
+            const parsed = await res.json().catch(() => null);
+            if (res.ok && parsed && parsed.ok && parsed.surveys) {
+              data = parsed;
+            }
+          }
+          if (data && data.surveys) {
+            dynamicSurveys = {
+              survey1: Array.isArray(data.surveys.survey1) ? data.surveys.survey1 : [],
+              survey2: Array.isArray(data.surveys.survey2) ? data.surveys.survey2 : []
+            };
+            try {
+              localStorage.setItem(SURVEY_CACHE_KEY, JSON.stringify(dynamicSurveys));
+            } catch (_) {}
+            // Refresh open survey modal only if user hasn't started answering yet
+            if (activeActivityIndex > 0 && activityModal.classList.contains("open") && Object.keys(surveyDraftAnswers).length === 0) {
+              renderActivityModal(activeActivityIndex);
+            }
+          }
+        } catch (_) {
+          // Offline or sheet not yet updated: seamlessly keep cached/default questions
+        }
+      }
       let currentCardImageDataUrl = "";
       let toastTimer = null;
       let resetConfirmTimer = null;
@@ -4050,7 +4368,6 @@
       const genderOptionBtns = document.querySelectorAll(".gender-option");
       const genderErrorMsg = document.getElementById("genderErrorMsg");
       const ageLabelText = document.getElementById("ageLabelText");
-      const ageOptionalTag = document.getElementById("ageOptionalTag");
       const userAgeInput = document.getElementById("userAgeInput");
       const ageCalcBadge = document.getElementById("ageCalcBadge");
       const ageErrorMsg = document.getElementById("ageErrorMsg");
@@ -4064,8 +4381,10 @@
       const greetingPrefixEl = document.getElementById("greetingPrefix");
       const headerUserNameEl = document.getElementById("headerUserName");
       const greetingSuffixEl = document.getElementById("greetingSuffix");
+      const page2SerialLabelEl = document.getElementById("page2SerialLabel");
+      const page2UserSerialEl = document.getElementById("page2UserSerial");
 
-      // Edit Profile Modal DOM (Name + Gender + Age / Birth Year)
+      // Edit Profile Modal DOM (Name + Gender + Required Age / Birth Year)
       const editNameModal = document.getElementById("editNameModal");
       const editNameModalTitle = document.getElementById("editNameModalTitle");
       const editNameModalSub = document.getElementById("editNameModalSub");
@@ -4076,7 +4395,6 @@
       const editGenderLabelText = document.getElementById("editGenderLabelText");
       const editGenderOptionBtns = document.querySelectorAll("[data-edit-gender]");
       const editAgeLabelText = document.getElementById("editAgeLabelText");
-      const editAgeOptionalTag = document.getElementById("editAgeOptionalTag");
       const editAgeInput = document.getElementById("editAgeInput");
       const editAgeCalcBadge = document.getElementById("editAgeCalcBadge");
       const editAgeErrorMsg = document.getElementById("editAgeErrorMsg");
@@ -4820,7 +5138,7 @@
       function renderOnboardingTexts() {
         const dict = t();
         welcomeTitleEl.textContent = dict.welcomeTitle;
-        welcomeSubEl.textContent = dict.welcomeSub;
+        if (welcomeSubEl) welcomeSubEl.textContent = dict.welcomeSub;
         nameLabelText.textContent = dict.nameLabel;
         userNameInput.placeholder = dict.namePlaceholder;
         nameErrorMsg.textContent = dict.nameError;
@@ -4832,7 +5150,6 @@
         document.querySelector('[data-gender-label="other"]').textContent = dict.genderOptions.other;
 
         ageLabelText.textContent = dict.ageLabel;
-        ageOptionalTag.textContent = dict.ageOptional;
         userAgeInput.placeholder = dict.agePlaceholder;
         ageErrorMsg.textContent = dict.ageError;
         startBtnMainText.textContent = dict.startBtnMain;
@@ -5042,14 +5359,14 @@
         return { valid: true, reason: "", value: trimmed };
       }
 
-      // Parse Age (1-120) or 4-digit Birth Year (1906 - currentYear, auto-calculates age)
+      // ================= REQUIRED SINGLE-COLUMN AGE OR BIRTH YEAR PARSER =================
       function parseAgeOrBirthYear(rawValue) {
         const cleaned = String(rawValue || "").trim();
         if (!cleaned) {
-          return { valid: true, age: "", birthYear: "", mode: "empty" };
+          return { valid: false, age: "", birthYear: "", ageGroupCode: "", mode: "empty" };
         }
         if (!/^\d{1,4}$/.test(cleaned)) {
-          return { valid: false, age: "", birthYear: "", mode: "invalid" };
+          return { valid: false, age: "", birthYear: "", ageGroupCode: "", mode: "invalid" };
         }
         const num = Number(cleaned);
         const currentYear = new Date().getFullYear();
@@ -5057,15 +5374,27 @@
         if (cleaned.length === 4) {
           const calcAge = currentYear - num;
           if (num >= currentYear - 120 && num <= currentYear && calcAge >= 0 && calcAge <= 120) {
-            return { valid: true, age: String(calcAge), birthYear: cleaned, mode: "birthYear" };
+            return {
+              valid: true,
+              age: String(calcAge),
+              birthYear: cleaned,
+              ageGroupCode: computeAgeGroupCode(calcAge),
+              mode: "birthYear"
+            };
           }
-          return { valid: false, age: "", birthYear: "", mode: "invalid" };
+          return { valid: false, age: "", birthYear: "", ageGroupCode: "", mode: "invalid" };
         }
 
         if (num >= 1 && num <= 120) {
-          return { valid: true, age: String(num), birthYear: "", mode: "age" };
+          return {
+            valid: true,
+            age: String(num),
+            birthYear: "",
+            ageGroupCode: computeAgeGroupCode(num),
+            mode: "age"
+          };
         }
-        return { valid: false, age: "", birthYear: "", mode: "invalid" };
+        return { valid: false, age: "", birthYear: "", ageGroupCode: "", mode: "invalid" };
       }
 
       function updateAgeInputFeedback(inputEl, badgeEl, errorEl) {
@@ -5133,6 +5462,8 @@
         greetingPrefixEl.textContent = dict.greetingPrefix;
         headerUserNameEl.textContent = state.user.name || "";
         greetingSuffixEl.textContent = dict.greetingSuffix;
+        if (page2SerialLabelEl) page2SerialLabelEl.textContent = dict.page2SerialLabel;
+        if (page2UserSerialEl) page2UserSerialEl.textContent = state.user.id || "001";
 
         // Sync Edit Profile Modal texts
         editNameModalTitle.textContent = dict.editNameTitle;
@@ -5145,7 +5476,6 @@
         document.querySelector('[data-edit-gender-label="female"]').textContent = dict.genderOptions.female;
         document.querySelector('[data-edit-gender-label="other"]').textContent = dict.genderOptions.other;
         editAgeLabelText.textContent = dict.ageLabel;
-        editAgeOptionalTag.textContent = dict.ageOptional;
         editAgeInput.placeholder = dict.agePlaceholder;
         editAgeErrorMsg.textContent = dict.ageError;
         cancelEditNameBtn.textContent = dict.editNameCancel;
@@ -5332,6 +5662,7 @@
         vibrate([16, 22, 16]);
         spawnButtonRipple(e, startCollectBtn);
 
+        const regAt = formatDateTime(new Date());
         state.registered = true;
         state.user = {
           id: generateUserId(),
@@ -5339,7 +5670,8 @@
           gender: selectedGenderDraft,
           age: ageParsed.age,
           birthYear: ageParsed.birthYear,
-          registeredAt: formatDateTime(new Date())
+          ageGroupCode: ageParsed.ageGroupCode,
+          registeredAt: regAt
         };
         state.stamps = [null, null, null];
         state.surveyAnswers = { survey1: "", survey2: "" };
@@ -5347,6 +5679,14 @@
         saveState();
         syncUI();
         showToast(dict.welcomeToast(nameVal));
+
+        // 背景寫入 Google Sheets 並取得按時間順排的 3 位數流水號（001, 002, 003...）
+        registerUserToGoogleSheets({
+          registeredAt: regAt,
+          name: nameVal,
+          gender: getGenderDisplay(selectedGenderDraft),
+          age: ageParsed.age || ""
+        });
       });
 
       // ================= ACTIVITY / SURVEY MODAL (TAI CHI REQUIRES STAFF PIN 1234) =================
@@ -5509,23 +5849,136 @@
           });
         } else {
           completeActivityBtn.style.display = "";
-          selectedChoiceDraft = "";
-          const chipsHtml = act.choices
-            .map((choice) => `<button type="button" class="choice-chip" data-choice="${choice}">${choice}</button>`)
+          const stationKey = index === 1 ? "survey1" : "survey2";
+          const questions = getQuestionsForStation(stationKey);
+          const isEn = state.lang === "en";
+          const multiTag = isEn ? "Multi-select" : "可複選";
+          const optTag = isEn ? "Optional" : "選填";
+          const textPlaceholder = isEn ? "Type your answer here..." : "請輸入您的意見或回饋...";
+
+          const blocksHtml = questions
+            .map((q, qIdx) => {
+              const qText = isEn ? (q.questionEn || q.questionZh) : (q.questionZh || q.questionEn);
+              const qOpts = isEn
+                ? (q.optionsEn && q.optionsEn.length ? q.optionsEn : q.optionsZh || [])
+                : (q.optionsZh && q.optionsZh.length ? q.optionsZh : q.optionsEn || []);
+              const qKey = `q_${qIdx}`;
+              const prefix = questions.length > 1 ? `${qIdx + 1}. ` : "";
+              const reqStar = q.required ? `<span class="req-star">*</span>` : "";
+              const tagHtml = q.type === "multi"
+                ? `<span class="survey-q-tag">${multiTag}</span>`
+                : (!q.required ? `<span class="survey-q-tag">${optTag}</span>` : "");
+
+              let controlHtml = "";
+              if (q.type === "scale") {
+                const lowLabel = qOpts[0] || (isEn ? "Strongly Disagree" : "非常不同意");
+                const highLabel = qOpts[1] || (isEn ? "Strongly Agree" : "非常同意");
+                const currentVal = surveyDraftAnswers[qKey] || "";
+                const btns = [1, 2, 3, 4, 5]
+                  .map((n) => {
+                    const sel = String(currentVal) === String(n) ? " selected" : "";
+                    return `<button type="button" class="scale-btn${sel}" data-qkey="${qKey}" data-qtype="scale" data-val="${n}">${n}</button>`;
+                  })
+                  .join("");
+                controlHtml = `
+                  <div class="scale-row">${btns}</div>
+                  <div class="scale-anchors">
+                    <span>1 ${escapeHtml(lowLabel)}</span>
+                    <span>5 ${escapeHtml(highLabel)}</span>
+                  </div>
+                `;
+              } else if (q.type === "text") {
+                const currentText = surveyDraftAnswers[qKey] || "";
+                controlHtml = `
+                  <textarea class="survey-text-input" data-qkey="${qKey}" data-qtype="text" maxlength="300" placeholder="${escapeHtml(textPlaceholder)}">${escapeHtml(currentText)}</textarea>
+                `;
+              } else if (q.type === "multi") {
+                const selectedArr = Array.isArray(surveyDraftAnswers[qKey]) ? surveyDraftAnswers[qKey] : [];
+                const chips = qOpts
+                  .map((opt) => {
+                    const isSel = selectedArr.includes(opt);
+                    return `<button type="button" class="choice-chip${isSel ? " selected" : ""}" data-qkey="${qKey}" data-qtype="multi" data-val="${escapeHtml(opt)}">${isSel ? "✓ " : ""}${escapeHtml(opt)}</button>`;
+                  })
+                  .join("");
+                controlHtml = `<div class="choice-chips">${chips}</div>`;
+              } else {
+                const currentSingle = surveyDraftAnswers[qKey] || "";
+                const chips = qOpts
+                  .map((opt) => {
+                    const isSel = currentSingle === opt;
+                    return `<button type="button" class="choice-chip${isSel ? " selected" : ""}" data-qkey="${qKey}" data-qtype="single" data-val="${escapeHtml(opt)}">${escapeHtml(opt)}</button>`;
+                  })
+                  .join("");
+                controlHtml = `<div class="choice-chips">${chips}</div>`;
+              }
+
+              return `
+                <div class="survey-q-block" data-qblock="${qKey}">
+                  <div class="survey-q-head">
+                    <p class="activity-question">${escapeHtml(prefix + qText)} ${reqStar}</p>
+                    ${tagHtml}
+                  </div>
+                  ${controlHtml}
+                </div>
+              `;
+            })
             .join("");
 
-          activityModalBody.innerHTML = `
-            <p class="activity-question">${act.question}</p>
-            <div class="choice-chips">${chipsHtml}</div>
-          `;
+          activityModalBody.innerHTML = `<div class="survey-questions-stack">${blocksHtml}</div>`;
 
-          activityModalBody.querySelectorAll(".choice-chip").forEach((chip) => {
+          // Bind single-choice & multi-choice chip taps
+          activityModalBody.querySelectorAll(".choice-chip[data-qkey]").forEach((chip) => {
             chip.addEventListener("click", () => {
               vibrate(10);
-              selectedChoiceDraft = chip.dataset.choice;
-              activityModalBody.querySelectorAll(".choice-chip").forEach((c) => {
-                c.classList.toggle("selected", c === chip);
+              const qKey = chip.dataset.qkey;
+              const qType = chip.dataset.qtype;
+              const val = chip.dataset.val;
+              const blockEl = activityModalBody.querySelector(`[data-qblock="${qKey}"]`);
+              if (blockEl) blockEl.classList.remove("has-error");
+
+              if (qType === "multi") {
+                const arr = Array.isArray(surveyDraftAnswers[qKey]) ? [...surveyDraftAnswers[qKey]] : [];
+                const pos = arr.indexOf(val);
+                if (pos === -1) {
+                  arr.push(val);
+                } else {
+                  arr.splice(pos, 1);
+                }
+                surveyDraftAnswers[qKey] = arr;
+                const isNowSel = pos === -1;
+                chip.classList.toggle("selected", isNowSel);
+                chip.textContent = isNowSel ? `✓ ${val}` : val;
+              } else {
+                surveyDraftAnswers[qKey] = val;
+                activityModalBody.querySelectorAll(`.choice-chip[data-qkey="${qKey}"]`).forEach((c) => {
+                  c.classList.toggle("selected", c === chip);
+                });
+              }
+            });
+          });
+
+          // Bind 1-5 scale score buttons
+          activityModalBody.querySelectorAll(".scale-btn[data-qkey]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              vibrate(10);
+              const qKey = btn.dataset.qkey;
+              const val = btn.dataset.val;
+              const blockEl = activityModalBody.querySelector(`[data-qblock="${qKey}"]`);
+              if (blockEl) blockEl.classList.remove("has-error");
+              surveyDraftAnswers[qKey] = val;
+              activityModalBody.querySelectorAll(`.scale-btn[data-qkey="${qKey}"]`).forEach((b) => {
+                b.classList.toggle("selected", b === btn);
               });
+            });
+          });
+
+          // Bind open text inputs
+          activityModalBody.querySelectorAll(".survey-text-input[data-qkey]").forEach((ta) => {
+            ta.addEventListener("input", () => {
+              const qKey = ta.dataset.qkey;
+              surveyDraftAnswers[qKey] = ta.value;
+              const blockEl = activityModalBody.querySelector(`[data-qblock="${qKey}"]`);
+              if (blockEl && ta.value.trim()) blockEl.classList.remove("has-error");
             });
           });
         }
@@ -5533,14 +5986,19 @@
 
       function openActivityModal(index) {
         activeActivityIndex = index;
+        surveyDraftAnswers = {};
         renderActivityModal(index);
         activityModal.classList.add("open");
         activityModal.setAttribute("aria-hidden", "false");
         document.body.style.overflow = "hidden";
+        if (index > 0) {
+          fetchDynamicSurveysFromSheets();
+        }
       }
 
       function closeActivityModal() {
         taichiPinBuffer = "";
+        surveyDraftAnswers = {};
         activityModal.classList.remove("open");
         activityModal.setAttribute("aria-hidden", "true");
         document.body.style.overflow = "";
@@ -5569,23 +6027,117 @@
         if (e.target === activityModal) closeActivityModal();
       });
 
+      async function submitSurveyToGoogleSheets(stationKey, stampedAt, summary, detailedAnswers) {
+        const useNetlify = isNetlifyHosted();
+        const payloadRecord = {
+          userId: state.user.id,
+          registeredAt: state.user.registeredAt || "",
+          name: state.user.name,
+          gender: getGenderDisplay(state.user.gender),
+          age: state.user.age || "",
+          progress: `${getPointCount()}/${TOTAL_POINTS}`,
+          station: stationKey,
+          stampedAt,
+          summary,
+          stamp1_taichi_time: state.stamps[0] || "",
+          stamp2_survey1_time: state.stamps[1] || "",
+          survey1_answer: state.surveyAnswers.survey1 || "",
+          stamp3_survey2_time: state.stamps[2] || "",
+          survey2_answer: state.surveyAnswers.survey2 || "",
+          answers: detailedAnswers
+        };
+
+        try {
+          let ok = false;
+          let data = null;
+          if (useNetlify) {
+            const res = await fetch(NETLIFY_SYNC_ENDPOINT, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ action: "submit_survey", record: payloadRecord })
+            });
+            data = await res.json().catch(() => null);
+            ok = Boolean(res.ok && data && data.ok);
+          }
+          if (!ok && DIRECT_GOOGLE_SCRIPT_URL) {
+            const res = await fetch(DIRECT_GOOGLE_SCRIPT_URL, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({ action: "submit_survey", record: payloadRecord }),
+              redirect: "follow"
+            });
+            data = await res.json().catch(() => null);
+            ok = Boolean(res.ok && data && data.ok);
+          }
+          if (ok && data && data.serial && state.registered) {
+            state.user.id = String(data.serial).padStart(3, "0");
+            saveState();
+            if (page2UserSerialEl) page2UserSerialEl.textContent = state.user.id;
+          }
+        } catch (_) {
+          // Silently continue offline; answers remain safely saved in state & synced on verify
+        }
+      }
+
       completeActivityBtn.addEventListener("click", () => {
         if (activeActivityIndex === -1) return;
         const dict = t();
         const idx = activeActivityIndex;
         const act = dict.activities[idx];
+        const stationKey = idx === 1 ? "survey1" : "survey2";
+        const questions = getQuestionsForStation(stationKey);
+        const isEn = state.lang === "en";
 
-        if (idx > 0 && !selectedChoiceDraft) {
-          vibrate([18, 18]);
-          showToast(dict.selectChoiceToast);
-          return;
+        const detailedAnswers = [];
+        for (let qIdx = 0; qIdx < questions.length; qIdx++) {
+          const q = questions[qIdx];
+          const qKey = `q_${qIdx}`;
+          const rawVal = surveyDraftAnswers[qKey];
+          let formatted = "";
+
+          if (q.type === "multi") {
+            formatted = Array.isArray(rawVal) ? rawVal.join("、") : "";
+          } else if (q.type === "scale") {
+            formatted = rawVal ? (isEn ? `${rawVal}/5` : `${rawVal}分`) : "";
+          } else {
+            formatted = String(rawVal || "").trim();
+          }
+
+          if (q.required && !formatted) {
+            vibrate([18, 18]);
+            const blockEl = activityModalBody.querySelector(`[data-qblock="${qKey}"]`);
+            if (blockEl) {
+              blockEl.classList.remove("has-error");
+              void blockEl.offsetWidth;
+              blockEl.classList.add("has-error");
+              blockEl.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+            showToast(
+              questions.length > 1
+                ? (isEn ? `Please complete Question ${qIdx + 1}` : `請先完成第 ${qIdx + 1} 題`)
+                : dict.selectChoiceToast
+            );
+            return;
+          }
+
+          detailedAnswers.push({
+            qNo: q.qNo || (qIdx + 1),
+            question: isEn ? (q.questionEn || q.questionZh) : (q.questionZh || q.questionEn),
+            answer: formatted || (isEn ? "(Skipped)" : "（未填）")
+          });
         }
 
-        if (idx === 1) state.surveyAnswers.survey1 = selectedChoiceDraft;
-        if (idx === 2) state.surveyAnswers.survey2 = selectedChoiceDraft;
+        const summary = detailedAnswers.length === 1
+          ? detailedAnswers[0].answer
+          : detailedAnswers.map((item, i) => `Q${i + 1}: ${item.answer}`).join(" | ");
 
-        state.stamps[idx] = formatDateTime(new Date());
+        const stampedAt = formatDateTime(new Date());
+        if (idx === 1) state.surveyAnswers.survey1 = summary;
+        if (idx === 2) state.surveyAnswers.survey2 = summary;
+
+        state.stamps[idx] = stampedAt;
         saveState();
+        submitSurveyToGoogleSheets(stationKey, stampedAt, summary, detailedAnswers);
         closeActivityModal();
 
         setTimeout(() => {
@@ -5731,11 +6283,59 @@
         updatePinDots(false);
       });
 
-      // ================= BACKEND CSV / DRIVE SYNC HOOK =================
+      // ================= BACKEND GOOGLE SHEETS SYNC HOOK =================
+      function isNetlifyHosted() {
+        const host = String(window.location.hostname || "").toLowerCase();
+        return (window.location.protocol === "http:" || window.location.protocol === "https:") &&
+          (host.endsWith(".netlify.app") || host === "localhost" || host === "127.0.0.1");
+      }
+
+      async function registerUserToGoogleSheets(regRecord) {
+        const useNetlify = isNetlifyHosted();
+        const tryDirect = async () => {
+          if (!DIRECT_GOOGLE_SCRIPT_URL) return null;
+          const res = await fetch(DIRECT_GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "register", record: regRecord }),
+            redirect: "follow"
+          });
+          const data = await res.json();
+          return (res.ok && data && data.ok) ? data : null;
+        };
+
+        let data = null;
+        try {
+          if (useNetlify) {
+            const res = await fetch(NETLIFY_SYNC_ENDPOINT, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ action: "register", record: regRecord })
+            });
+            const parsed = await res.json().catch(() => null);
+            if (res.ok && parsed && parsed.ok) {
+              data = parsed;
+            }
+          }
+          if (!data) {
+            data = await tryDirect();
+          }
+          if (data && data.serial && state.registered) {
+            state.user.id = String(data.serial).padStart(3, "0");
+            saveState();
+            if (page2UserSerialEl) page2UserSerialEl.textContent = state.user.id;
+            renderVerifyModalTexts();
+          }
+        } catch (_) {
+          // 網路離線時靜默維持本機順排 3 位數流水號，不影響操作
+        }
+      }
+
       function buildVerificationRecord() {
         const dict = t();
         return {
           userId: state.user.id,
+          registeredAt: state.user.registeredAt || "",
           name: state.user.name,
           gender: getGenderDisplay(state.user.gender),
           genderCode: state.user.gender,
@@ -5768,47 +6368,47 @@
         const dict = t();
         saveRecordToLocalVerifiedLog(record);
 
-        const isHttpHost = window.location.protocol === "http:" || window.location.protocol === "https:";
-        const useNetlifyFunction = isHttpHost;
-        const targetUrl = useNetlifyFunction ? NETLIFY_SYNC_ENDPOINT : DIRECT_GOOGLE_SCRIPT_URL;
-
-        if (!targetUrl) {
+        const useNetlify = isNetlifyHosted();
+        if (!useNetlify && !DIRECT_GOOGLE_SCRIPT_URL) {
           backendSyncTextEl.textContent = dict.syncPendingLocal;
           return;
         }
 
         backendSyncTextEl.textContent = dict.syncSending;
         try {
-          let res;
-          if (useNetlifyFunction) {
-            res = await fetch(targetUrl, {
+          let res = null;
+          let data = {};
+
+          if (useNetlify) {
+            res = await fetch(NETLIFY_SYNC_ENDPOINT, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
+                action: "verify",
                 staffPin: STAFF_TEST_PIN,
                 record
               })
             });
-          } else {
-            // Direct Google Apps Script POST from file:// uses text/plain to avoid CORS preflight
-            res = await fetch(targetUrl, {
+            try { data = await res.json(); } catch (_) {}
+          }
+
+          if ((!res || !res.ok || data.ok === false) && DIRECT_GOOGLE_SCRIPT_URL) {
+            res = await fetch(DIRECT_GOOGLE_SCRIPT_URL, {
               method: "POST",
               headers: { "Content-Type": "text/plain;charset=utf-8" },
-              body: JSON.stringify({ record })
+              body: JSON.stringify({ action: "verify", record }),
+              redirect: "follow"
             });
+            try { data = await res.json(); } catch (_) {}
           }
 
-          let data = {};
-          try {
-            data = await res.json();
-          } catch (_) {}
-
-          if (res.status === 503 && data.configured === false) {
-            backendSyncTextEl.textContent = dict.syncPendingLocal;
-            return;
+          if (!res || !res.ok || data.ok === false) {
+            throw new Error(data.error || "Sync failed");
           }
-          if (!res.ok || data.ok === false) {
-            throw new Error(data.error || "HTTP " + res.status);
+          if (data.serial && state.registered) {
+            state.user.id = String(data.serial).padStart(3, "0");
+            saveState();
+            if (page2UserSerialEl) page2UserSerialEl.textContent = state.user.id;
           }
           backendSyncTextEl.textContent = dict.syncSuccess;
         } catch (_) {
@@ -6466,6 +7066,7 @@
         state.user.gender = editGenderDraft || state.user.gender;
         state.user.age = ageParsed.age;
         state.user.birthYear = ageParsed.birthYear;
+        state.user.ageGroupCode = ageParsed.ageGroupCode;
         saveState();
         syncUI();
         closeEditNameModal();
@@ -6784,6 +7385,7 @@
       initGenderAvatars();
       initStampSlots();
       syncUI();
+      fetchDynamicSurveysFromSheets();
       initScrollLevitation();
       initStampBgMotionTilt();
     })();
