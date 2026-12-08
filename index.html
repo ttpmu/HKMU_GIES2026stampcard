@@ -5528,7 +5528,7 @@
         headerUserNameEl.textContent = state.user.name || "";
         greetingSuffixEl.textContent = dict.greetingSuffix;
         if (page2SerialLabelEl) page2SerialLabelEl.textContent = dict.page2SerialLabel;
-        if (page2UserSerialEl) page2UserSerialEl.textContent = state.user.id || "001";
+        if (page2UserSerialEl) page2UserSerialEl.textContent = state.user.id || "...";
 
         // Sync Edit Profile Modal texts
         editNameModalTitle.textContent = dict.editNameTitle;
@@ -5755,7 +5755,7 @@
         const regAt = formatDateTime(new Date());
         state.registered = true;
         state.user = {
-          id: generateUserId(),
+          id: hasBackendApi() ? "" : generateUserId(),
           name: nameVal,
           gender: selectedGenderDraft,
           age: ageParsed.age,
@@ -6469,6 +6469,7 @@
 
       async function registerUserToGoogleSheets(regRecord) {
         if (!hasBackendApi()) return;
+        let assignedFromServer = false;
         try {
           const res = await fetch(API_SYNC_ENDPOINT, {
             method: "POST",
@@ -6477,13 +6478,25 @@
           });
           const data = await res.json().catch(() => null);
           if (res.ok && data && data.ok && data.serial && state.registered) {
-            state.user.id = String(data.serial).padStart(3, "0");
+            const serialStr = String(data.serial).padStart(3, "0");
+            state.user.id = serialStr;
+            assignedFromServer = true;
+            try {
+              const num = parseInt(serialStr, 10);
+              if (num > 0) localStorage.setItem("erc_gies2026_local_seq_v1", String(num));
+            } catch (_) {}
             saveState();
             if (page2UserSerialEl) page2UserSerialEl.textContent = state.user.id;
             renderVerifyModalTexts();
           }
         } catch (_) {
-          // 網路離線時靜默維持本機順排 3 位數流水號，不影響操作
+          // 網路離線時改用本機備用流水號
+        }
+        if (!assignedFromServer && state.registered && !state.user.id) {
+          state.user.id = generateUserId();
+          saveState();
+          if (page2UserSerialEl) page2UserSerialEl.textContent = state.user.id;
+          renderVerifyModalTexts();
         }
       }
 
