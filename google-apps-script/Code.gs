@@ -17,11 +17,14 @@
 //   屬性值：  (貼上與 Cloudflare Pages 環境變數完全相同的密鑰)
 // ============================================================
 
-var SHEET_RECORDS   = "參加者紀錄";
-var SHEET_QUESTIONS = "問卷題目";
-var SHEET_DETAILS   = "問卷回覆明細";
-var SHEET_AUDIT     = "_audit";
-var TIMEZONE        = "Asia/Hong_Kong";
+var SHEET_RECORDS       = "參加者紀錄";
+var SHEET_QUESTIONS     = "問卷題目";
+var SHEET_DETAILS       = "問卷回覆明細";
+var SHEET_AUDIT         = "_audit";
+var SHEET_BACKUP        = "_backup_log";
+var DRIVE_BACKUP_FOLDER = "ERC_gies2026_自動備份";
+var MAX_DRIVE_BACKUPS   = 48;
+var TIMEZONE            = "Asia/Hong_Kong";
 
 var RECORD_HEADERS = [
   "流水號",
@@ -76,6 +79,7 @@ var DEFAULT_QUESTIONS = [
 
 var DETAIL_HEADERS = ["送出時間", "流水號", "參加者名稱", "站別", "題號", "題目", "回覆內容"];
 var AUDIT_HEADERS  = ["時間", "Action", "Serial", "結果", "錯誤訊息"];
+var BACKUP_HEADERS = ["備份時間", "Action", "流水號", "參加者名稱", "完整資料快照(JSON)"];
 
 var VALID_GENDERS  = ["男", "女", "不透露", "其他", "Male", "Female", "Other", "未填寫"];
 var VALID_STATIONS = ["survey1", "survey2"];
@@ -195,6 +199,7 @@ function handleRegister(sheet, rec) {
   sheet.getRange(newRowIndex, 1).setNumberFormat("@");
   sheet.getRange(newRowIndex, 1, 1, RECORD_HEADERS.length).setValues([row]);
 
+  appendBackupLog("register", nextSerial, name, { row: row });
   writeAudit("register", nextSerial, "ok", "");
 
   return jsonOutput({
@@ -288,6 +293,12 @@ function handleSubmitSurvey(sheet, rec) {
     detailSheet.getRange(startRow, 1, detailRows.length, DETAIL_HEADERS.length).setValues(detailRows);
   }
 
+  appendBackupLog("submit_survey:" + stationKey, serial, participantName, {
+    station: stationKey,
+    stampedAt: stampedAt,
+    summary: summary,
+    answers: Array.isArray(rec.answers) ? rec.answers : []
+  });
   writeAudit("submit_survey:" + stationKey, serial, "ok", "");
 
   return jsonOutput({ ok: true, action: "submit_survey", serial: serial, row: rowIndex });
@@ -335,6 +346,7 @@ function handleVerify(sheet, rec) {
     sheet.getRange(existingRowIndex, 1).setNumberFormat("@");
     sheet.getRange(existingRowIndex, 1, 1, RECORD_HEADERS.length).setValues([updatedRow]);
 
+    appendBackupLog("verify(update)", incomingSerial, name, { row: updatedRow });
     writeAudit("verify(update)", incomingSerial, "ok", "");
 
     return jsonOutput({ ok: true, action: "verify", serial: incomingSerial, row: existingRowIndex });
@@ -362,6 +374,7 @@ function handleVerify(sheet, rec) {
   sheet.getRange(appendRowIndex, 1).setNumberFormat("@");
   sheet.getRange(appendRowIndex, 1, 1, RECORD_HEADERS.length).setValues([fullRow]);
 
+  appendBackupLog("verify(append)", assignedSerial, fullRow[2], { row: fullRow });
   writeAudit("verify(append)", assignedSerial, "ok", "");
 
   return jsonOutput({ ok: true, action: "verify", serial: assignedSerial, row: appendRowIndex });
@@ -521,6 +534,52 @@ function getOrCreateAuditSheet() {
     styleHeaderRow(sheet, AUDIT_HEADERS.length, "#6B4E9B");
   }
   return sheet;
+}
+
+// 唯增隱藏備份工作表（即使主表被誤刪，每筆紀錄仍完整保存在此分頁）
+function getOrCreateBackupSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName(SHEET_BACKUP);
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_BACKUP);
+    sheet.appendRow(BACKUP_HEADERS);
+    styleHeaderRow(sheet, BACKUP_HEADERS.length, "#37474F");
+    sheet.getRange("C:C").setNumberFormat("@");
+    try {
+      sheet.hideSheet();
+    } catch (_) {}
+  } else if (sheet.getLastRow() === 0) {
+    sheet.appendRow(BACKUP_HEADERS);
+    styleHeaderRow(sheet, BACKUP_HEADERS.length, "#37474F");
+    sheet.getRange("C:C").setNumberFormat("@");
+  }
+  return sheet;
+}
+
+function appendBackupLog(action, serial, name, snapshotObj) {
+  try {
+    var sheet = getOrCreateBackupSheet();
+    var json = "";
+    try {
+      json = JSON.stringify(snapshotObj || {});
+    } catch (_) {
+      json = "{}";
+    }
+    if (json.length > 45000) {
+      json = json.slice(0, 45000);
+    }
+    var nextRow = sheet.getLastRow() + 1;
+    sheet.getRange(nextRow, 3).setNumberFormat("@");
+    sheet.getRange(nextRow, 1, 1, BACKUP_HEADERS.length).setValues([[
+      formatNow(),
+      String(action || ""),
+      String(serial || ""),
+      guardFormula(String(name || "").slice(0, MAX_NAME_LEN)),
+      guardFormula(json)
+    ]]);
+  } catch (_) {
+    // 備份寫入異常不阻斷主流程
+  }
 }
 
 function styleHeaderRow(sheet, colCount, bgHex) {
@@ -716,6 +775,59 @@ function findRowBySerial(sheet, targetSerial) {
     }
   }
   return -1;
+}
+
+// ============================================================
+// Google Drive Automatic Snapshot Backup (Anti-Deletion Recovery)
+// 使用方式：在 Apps Script 編輯器上方函式選單選擇 installAutoBackupTrigger → 按「執行」一次，
+// 即會每小時自動將整份 Google Sheets 複製備份至雲端硬碟「ERC_gies2026_自動備份」資料夾。
+// ============================================================
+
+function backupToGoogleDrive() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sourceFile = DriveApp.getFileById(ss.getId());
+
+  var folders = DriveApp.getFoldersByName(DRIVE_BACKUP_FOLDER);
+  var folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(DRIVE_BACKUP_FOLDER);
+
+  var stamp = Utilities.formatDate(new Date(), TIMEZONE, "yyyy-MM-dd_HH-mm");
+  var copyName = "ERC_gies2026_備份_" + stamp;
+  sourceFile.makeCopy(copyName, folder);
+
+  // 自動保留最新 MAX_DRIVE_BACKUPS 份快照，避免雲端空間爆滿
+  var files = [];
+  var iter = folder.getFiles();
+  while (iter.hasNext()) {
+    var f = iter.next();
+    files.push({ file: f, created: f.getDateCreated().getTime() });
+  }
+  files.sort(function (a, b) { return b.created - a.created; });
+  for (var i = MAX_DRIVE_BACKUPS; i < files.length; i++) {
+    try {
+      files[i].file.setTrashed(true);
+    } catch (_) {}
+  }
+
+  writeAudit("drive_backup", "", "ok", copyName);
+  return copyName;
+}
+
+function installAutoBackupTrigger() {
+  removeAutoBackupTrigger();
+  ScriptApp.newTrigger("backupToGoogleDrive")
+    .timeBased()
+    .everyHours(1)
+    .create();
+  backupToGoogleDrive();
+}
+
+function removeAutoBackupTrigger() {
+  var triggers = ScriptApp.getProjectTriggers();
+  for (var i = 0; i < triggers.length; i++) {
+    if (triggers[i].getHandlerFunction() === "backupToGoogleDrive") {
+      ScriptApp.deleteTrigger(triggers[i]);
+    }
+  }
 }
 
 // ============================================================

@@ -2593,47 +2593,85 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      margin-top: 10px;
-      padding: 4px 12px;
+      margin-top: 12px;
+      padding: 6px 16px;
       border-radius: 999px;
       background: #FFFFFF;
       color: #137C63;
-      font-size: 11.5px;
-      font-weight: 700;
+      font-size: 13px;
+      font-weight: 800;
       box-shadow: 0 3px 10px rgba(14, 80, 91, 0.08);
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
-    /* Downloadable Stamp Card Image Preview */
-    .cert-preview-box {
-      background: #F6FBFD;
-      border: 1.5px solid #DCECEF;
-      border-radius: 18px;
-      padding: 12px;
-      text-align: center;
-      margin-bottom: 14px;
+    .sync-status-pill.is-sending {
+      color: #167796;
+      background: #F4FBFD;
     }
 
-    .cert-preview-img {
-      width: 100%;
-      max-width: 240px;
-      height: auto;
+    .sync-status-pill.is-success {
+      color: #0E7C5F;
+      background: #E7FAF3;
+      border: 1px solid #AEEBD4;
+    }
+
+    .sync-status-pill.is-offline {
+      color: #9A5508;
+      background: #FFF6E6;
+      border: 1px solid #F6D293;
+    }
+
+    .offline-fallback-box {
+      background: #FFFBF2;
+      border: 1.5px solid #F3D49B;
       border-radius: 16px;
-      box-shadow: 0 8px 20px rgba(14, 80, 91, 0.14);
-      display: block;
-      margin: 0 auto 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
-    .cert-save-hint {
-      font-size: 11.5px;
-      color: var(--text-muted);
+    .offline-fallback-box.hidden {
+      display: none;
+    }
+
+    .offline-fallback-hint {
+      font-size: 12px;
+      line-height: 1.5;
+      color: #7A4B0E;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .retry-sync-btn {
+      width: 100%;
+      border: none;
+      border-radius: 13px;
+      padding: 10px 14px;
+      background: linear-gradient(135deg, #249AD9, #3DBFA1);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 5px 14px rgba(36, 154, 217, 0.24);
+      transition: transform 0.2s var(--spring), opacity 0.2s ease;
+    }
+
+    .retry-sync-btn:active {
+      transform: scale(0.97);
     }
 
     .mini-csv-link {
       width: 100%;
       border: 1.5px dashed #89C8D7;
-      background: #F4FBFD;
+      background: #FFFFFF;
       color: var(--teal-mid);
-      border-radius: 14px;
+      border-radius: 13px;
       padding: 10px 14px;
       font-size: 12.5px;
       font-weight: 700;
@@ -2642,7 +2680,6 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      margin-bottom: 10px;
       transition: background-color 0.2s ease, transform 0.2s var(--spring);
     }
 
@@ -3622,7 +3659,7 @@
         <div class="already-verified-alert" id="alreadyVerifiedAlert" role="alert">
           <div class="already-verified-title" id="alreadyVerifiedTitle">⚠️ 用戶已核算過，只能領取一次活動贈品！</div>
           <div class="already-verified-sub" id="alreadyVerifiedSub">首次核算紀錄時間：-（請勿重複發放贈品）</div>
-          <button type="button" class="reopen-cert-link" id="reopenCertBtn">僅查看原憑證圖 (.png)</button>
+          <button type="button" class="reopen-cert-link" id="reopenCertBtn">查看核銷完成狀態</button>
         </div>
 
         <!-- Internal Analytics Info Card (User ID + Profile) -->
@@ -3704,12 +3741,12 @@
         </div>
       </div>
 
-      <!-- STEP 3: VERIFIED THANK-YOU SCREEN + BACKEND CSV/DRIVE SYNC + DOWNLOAD STAMP CARD PNG -->
+      <!-- STEP 3: VERIFIED THANK-YOU SCREEN + SECURE CLOUD SYNC & OFFLINE FALLBACK -->
       <div class="staff-step" id="verifiedDoneStep">
         <div class="modal-header">
           <div>
             <h2 class="modal-title" id="doneModalTitle">核銷認證完成</h2>
-            <p class="modal-subtitle" id="doneModalSub">可下載電子印花卡圖片至手機作為核銷憑證</p>
+            <p class="modal-subtitle" id="doneModalSub">已完成核銷確認</p>
           </div>
           <button type="button" class="close-icon-btn" data-close-verify aria-label="關閉視窗">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
@@ -3721,37 +3758,34 @@
         <div class="thanks-hero-card">
           <img src="./assets/bird.png" alt="" class="thanks-hero-bird" />
           <h3 class="thanks-hero-title" id="doneThanksTitle">感謝參與本次活動！</h3>
-          <p class="thanks-hero-desc" id="doneThanksDesc">您的印花進度與各印花蓋印時間皆已完整記錄，可下載下方印花卡圖片到手機作為核銷憑證。</p>
-          <div class="sync-status-pill" id="backendSyncStatus">
-            <span>✓</span>
-            <span id="backendSyncText">資料已寫入紀錄（已備妥 CSV / Drive 後端同步接口）</span>
+          <p class="thanks-hero-desc" id="doneThanksDesc">您的印花進度與各印花蓋印時間皆已完整記錄，感謝參與本次活動！</p>
+          <div class="sync-status-pill is-sending" id="backendSyncStatus">
+            <span id="backendSyncText">資料上傳中...</span>
           </div>
         </div>
 
-        <!-- Rendered Stamp Card PNG Preview for Mobile Download / Long-Press Save -->
-        <div class="cert-preview-box">
-          <img id="certPreviewImg" class="cert-preview-img" alt="電子印花卡核銷憑證圖" />
-          <p class="cert-save-hint" id="certSaveHint">點擊下方按鈕下載，或長按圖片直接存至手機相簿</p>
+        <!-- Shown ONLY when cloud upload fails / offline -->
+        <div class="offline-fallback-box hidden" id="offlineFallbackBox">
+          <p class="offline-fallback-hint" id="offlineFallbackHint">網路暫時不穩，資料已安全暫存於本機（連線後將自動補傳），或由工作人員下載 CSV 備份。</p>
+          <button type="button" class="retry-sync-btn" id="retrySyncBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+              <path d="M16 16h5v5" />
+            </svg>
+            <span id="retrySyncBtnText">重新上傳至雲端</span>
+          </button>
+          <button type="button" class="mini-csv-link" id="downloadCsvBackupBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="8" y1="13" x2="16" y2="13" />
+              <line x1="8" y1="17" x2="16" y2="17" />
+            </svg>
+            <span id="downloadCsvBackupText">工作人員備份：下載 CSV 紀錄檔</span>
+          </button>
         </div>
-
-        <button type="button" class="staff-verify-btn" id="downloadCardImgBtn" style="margin-bottom: 10px;">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <polyline points="7 10 12 15 17 10" />
-            <line x1="12" y1="15" x2="12" y2="3" />
-          </svg>
-          <span id="downloadCardImgBtnText">下載印花卡圖片到手機 (.png)</span>
-        </button>
-
-        <button type="button" class="mini-csv-link" id="downloadCsvBackupBtn">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-            <polyline points="14 2 14 8 20 8" />
-            <line x1="8" y1="13" x2="16" y2="13" />
-            <line x1="8" y1="17" x2="16" y2="17" />
-          </svg>
-          <span id="downloadCsvBackupText">工作人員備份：下載 CSV 紀錄檔</span>
-        </button>
 
         <div class="staff-actions-row">
           <button type="button" class="modal-btn modal-btn-reset" data-staff-reset>
@@ -3851,6 +3885,7 @@
       const STORAGE_KEY = "city_go_collect_state_v4";
       const VERIFIED_LOG_KEY = "city_go_collect_verified_records_v1";
       const SURVEY_CACHE_KEY = "erc_gies2026_surveys_cache_v1";
+      const PENDING_SYNC_QUEUE_KEY = "erc_gies2026_pending_sync_v1";
 
       /**
        * 安全後端同步端點：
@@ -3936,7 +3971,7 @@
           rules: [
             "第 1 個印花「太極體驗」須由現場工作人員輸入內部密碼核算蓋印；第 2、3 個對應「太極電玩調查」與「問卷二」。",
             "每次蓋印系統皆會自動記錄精確時間，並綁定您的專屬內部用戶編號作活動分析。",
-            "集齊後請出示畫面交由現場人員輸入密碼核算，完成後即可下載印花卡圖片留作憑證。"
+            "集齊後請出示畫面交由現場人員輸入密碼核算，完成後即可領取活動贈品。"
           ],
           ctaMain: "人員核算頁",
           ctaSub: "STAFF VERIFICATION",
@@ -3983,7 +4018,7 @@
           alreadyVerifiedSub: (time) => `首次核算紀錄時間：${time}（請勿重複發放活動贈品）`,
           alreadyVerifiedBtn: "已核算過 · 限領一次贈品",
           alreadyVerifiedToast: (time) => `此用戶已於 ${time} 核算過，只能領取一次活動贈品！`,
-          reopenCertBtn: "僅查看原印花卡憑證圖",
+          reopenCertBtn: "查看核銷完成狀態",
           verifiedBadge: "已核算領獎 ✓",
           staffResetBtn: "重設印花卡",
           staffResetConfirmBtn: "再次點擊確認重設",
@@ -3991,18 +4026,19 @@
           staffResetDoneToast: "已重設印花卡，可由下一位參加者使用",
           closeBtn: "關閉視窗",
           doneModalTitle: "核銷認證完成",
-          doneModalSub: "可下載電子印花卡圖片至手機作為核銷憑證",
+          doneModalSub: "已完成核銷確認",
           doneThanksTitle: "感謝參與本次活動！",
-          doneThanksDesc: "您的印花進度與各印花蓋印時間皆已完整記錄，可下載下方印花卡圖片到手機作為核銷憑證。",
-          syncPendingLocal: "已記錄核銷資料（待串接後端 CSV / Google Drive 自動同步）",
-          syncSending: "正在將資料同步至 CSV / Google Drive...",
-          syncSuccess: "已成功同步上傳至雲端 CSV / Google Drive",
-          syncFallback: "雲端連線失敗，已改存於本機紀錄（可手動下載 CSV）",
-          certSaveHint: "點擊下方按鈕下載，或長按上方圖片直接存至手機相簿",
-          downloadCardImgBtn: "下載印花卡圖片到手機 (.png)",
-          downloadCardImgToast: "已下載電子印花卡圖片憑證！",
+          doneThanksDesc: "您的印花進度與各印花蓋印時間皆已完整記錄，感謝參與本次活動！",
+          syncPendingLocal: "離線暫存本機（連線後自動補傳）",
+          syncSending: "資料上傳中...",
+          syncSuccess: "已記錄 ✓",
+          syncFallback: "暫時離線 · 未上傳至雲端",
+          offlineFallbackHint: "網路暫時不穩，資料已安全暫存於本機（恢復連線後會自動補傳），您亦可點擊重試或由工作人員下載 CSV 備份。",
+          retrySyncBtn: "重新上傳至雲端",
+          retrySyncSuccessToast: "已成功補傳至雲端 ✓",
+          retrySyncFailToast: "目前仍無法連線，資料已安全保留於本機",
           downloadCsvBackup: "工作人員備份：下載 CSV 紀錄檔",
-          csvExportedToast: "已下載 CSV 分析與核銷紀錄檔！",
+          csvExportedToast: "已下載 CSV 安全備份紀錄檔！",
           alreadyStampedToast: (name, time) => `「${name}」已於 ${time} 完成蓋印 ✓`,
           stampedToast: (name, c, t) => `已完成「${name}」蓋印（進度 ${c}/${t}）`,
           completedToast: "恭喜集齊 3/3 個印花！請前往人員核算頁完成認證",
@@ -4122,7 +4158,7 @@
           rules: [
             "Stamp 1 (Tai Chi) requires event staff internal PIN verification; Stamps 2 & 3 are Tai Chi Game Survey and Survey 2.",
             "Each stamp automatically records its exact timestamp under your internal User ID for analytics.",
-            "Show this screen to event staff for PIN verification, then download your stamp card image as proof."
+            "Show this screen to event staff for PIN verification to redeem your event gift."
           ],
           ctaMain: "Staff Verification",
           ctaSub: "STAFF ACCESS ONLY",
@@ -4169,7 +4205,7 @@
           alreadyVerifiedSub: (time) => `First verified at: ${time} (Do not issue duplicate gifts)`,
           alreadyVerifiedBtn: "Already Verified · 1 Gift Limit",
           alreadyVerifiedToast: (time) => `This user was already verified at ${time}. Limited to 1 gift only!`,
-          reopenCertBtn: "View Existing Stamp Card Image",
+          reopenCertBtn: "View Verification Status",
           verifiedBadge: "Redeemed ✓",
           staffResetBtn: "Reset Stamp Card",
           staffResetConfirmBtn: "Tap Again to Confirm",
@@ -4177,18 +4213,19 @@
           staffResetDoneToast: "Stamp card reset for the next participant",
           closeBtn: "Close",
           doneModalTitle: "Verification Completed",
-          doneModalSub: "Download the stamp card image to your phone as proof",
+          doneModalSub: "Verification confirmed",
           doneThanksTitle: "Thank you for participating in this event!",
-          doneThanksDesc: "Your stamp progress and all timestamps have been fully recorded. Download your stamp card image below as proof of redemption.",
-          syncPendingLocal: "Record saved locally (ready for CSV / Google Drive backend sync)",
-          syncSending: "Syncing record to CSV / Google Drive...",
-          syncSuccess: "Synced to cloud CSV / Google Drive successfully",
-          syncFallback: "Cloud sync failed; saved locally (CSV backup available)",
-          certSaveHint: "Tap below to download, or long-press the image above to save",
-          downloadCardImgBtn: "Download Stamp Card Image (.png)",
-          downloadCardImgToast: "Stamp card image saved!",
+          doneThanksDesc: "Your stamp progress and timestamps have been fully recorded. Thank you for participating!",
+          syncPendingLocal: "Saved offline (will auto-sync when online)",
+          syncSending: "Syncing...",
+          syncSuccess: "Recorded ✓",
+          syncFallback: "Offline · Not uploaded yet",
+          offlineFallbackHint: "Network is currently unavailable. Data is safely saved locally and will auto-upload once online, or staff can retry / download a CSV backup.",
+          retrySyncBtn: "Retry Cloud Upload",
+          retrySyncSuccessToast: "Uploaded to cloud successfully ✓",
+          retrySyncFailToast: "Still offline; record remains safely stored locally",
           downloadCsvBackup: "Staff Backup: Download CSV Record",
-          csvExportedToast: "CSV analytics & verification record downloaded!",
+          csvExportedToast: "Safe CSV backup record downloaded!",
           alreadyStampedToast: (name, time) => `"${name}" stamped at ${time} ✓`,
           stampedToast: (name, c, t) => `"${name}" stamped (${c}/${t})`,
           completedToast: "All 3/3 stamps collected! Ready for staff verification",
@@ -4409,9 +4446,10 @@
           // Offline or sheet not yet updated: seamlessly keep cached/default questions
         }
       }
-      let currentCardImageDataUrl = "";
       let toastTimer = null;
       let resetConfirmTimer = null;
+      let isFlushingSyncQueue = false;
+      let lastVerifySyncFailed = false;
       let isResetConfirming = false;
 
       // View containers
@@ -4586,11 +4624,12 @@
       const doneModalSubEl = document.getElementById("doneModalSub");
       const doneThanksTitleEl = document.getElementById("doneThanksTitle");
       const doneThanksDescEl = document.getElementById("doneThanksDesc");
+      const backendSyncStatusEl = document.getElementById("backendSyncStatus");
       const backendSyncTextEl = document.getElementById("backendSyncText");
-      const certPreviewImg = document.getElementById("certPreviewImg");
-      const certSaveHintEl = document.getElementById("certSaveHint");
-      const downloadCardImgBtn = document.getElementById("downloadCardImgBtn");
-      const downloadCardImgBtnTextEl = document.getElementById("downloadCardImgBtnText");
+      const offlineFallbackBox = document.getElementById("offlineFallbackBox");
+      const offlineFallbackHintEl = document.getElementById("offlineFallbackHint");
+      const retrySyncBtn = document.getElementById("retrySyncBtn");
+      const retrySyncBtnTextEl = document.getElementById("retrySyncBtnText");
       const downloadCsvBackupBtn = document.getElementById("downloadCsvBackupBtn");
       const downloadCsvBackupTextEl = document.getElementById("downloadCsvBackupText");
       const doneCloseBtn = document.getElementById("doneCloseBtn");
@@ -5341,8 +5380,8 @@
         doneModalSubEl.textContent = dict.doneModalSub;
         doneThanksTitleEl.textContent = dict.doneThanksTitle;
         doneThanksDescEl.textContent = dict.doneThanksDesc;
-        certSaveHintEl.textContent = dict.certSaveHint;
-        downloadCardImgBtnTextEl.textContent = dict.downloadCardImgBtn;
+        if (offlineFallbackHintEl) offlineFallbackHintEl.textContent = dict.offlineFallbackHint;
+        if (retrySyncBtnTextEl) retrySyncBtnTextEl.textContent = dict.retrySyncBtn;
         downloadCsvBackupTextEl.textContent = dict.downloadCsvBackup;
         doneCloseBtn.textContent = dict.closeBtn;
 
@@ -5643,9 +5682,6 @@
         renderVerifyModalTexts();
         if (activeActivityIndex !== -1 && activityModal.classList.contains("open")) {
           renderActivityModal(activeActivityIndex);
-        }
-        if (verifiedDoneStep.classList.contains("active")) {
-          generateStampCardCertificateImage();
         }
       }
 
@@ -6237,6 +6273,7 @@
           answers: detailedAnswers
         };
 
+        let synced = false;
         try {
           const res = await fetch(API_SYNC_ENDPOINT, {
             method: "POST",
@@ -6244,13 +6281,19 @@
             body: JSON.stringify({ action: "submit_survey", record: payloadRecord })
           });
           const data = await res.json().catch(() => null);
-          if (res.ok && data && data.ok && data.serial && state.registered) {
-            state.user.id = String(data.serial).padStart(3, "0");
-            saveState();
-            if (page2UserSerialEl) page2UserSerialEl.textContent = state.user.id;
+          if (res.ok && data && data.ok) {
+            synced = true;
+            if (data.serial && state.registered) {
+              state.user.id = String(data.serial).padStart(3, "0");
+              saveState();
+              if (page2UserSerialEl) page2UserSerialEl.textContent = state.user.id;
+            }
           }
         } catch (_) {
-          // Silently continue offline; answers remain safely saved in state & synced on verify
+          // Offline: enqueue for automatic background retry when connection returns
+        }
+        if (!synced) {
+          enqueuePendingSync("submit_survey", payloadRecord);
         }
       }
 
@@ -6462,9 +6505,129 @@
         updatePinDots(false);
       });
 
-      // ================= BACKEND GOOGLE SHEETS SYNC HOOK =================
+      // ================= BACKEND GOOGLE SHEETS SYNC HOOK + OFFLINE AUTO-RETRY QUEUE =================
       function hasBackendApi() {
         return window.location.protocol === "http:" || window.location.protocol === "https:";
+      }
+
+      function readPendingSyncQueue() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(PENDING_SYNC_QUEUE_KEY) || "[]");
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function writePendingSyncQueue(queue) {
+        try {
+          localStorage.setItem(PENDING_SYNC_QUEUE_KEY, JSON.stringify(queue.slice(-100)));
+        } catch (_) {}
+      }
+
+      // Note: NEVER persist staffPin or secrets into localStorage
+      function enqueuePendingSync(action, record) {
+        const queue = readPendingSyncQueue();
+        const dedupeKey = `${action}:${record?.registeredAt || ""}:${record?.station || ""}:${record?.verifiedAt || ""}`;
+        const existingIdx = queue.findIndex((item) => item && item.dedupeKey === dedupeKey);
+        const entry = {
+          dedupeKey,
+          action,
+          record,
+          queuedAt: formatDateTime(new Date())
+        };
+        if (existingIdx >= 0) {
+          queue[existingIdx] = entry;
+        } else {
+          queue.push(entry);
+        }
+        writePendingSyncQueue(queue);
+      }
+
+      function setDoneSyncUI(mode, customText) {
+        const dict = t();
+        if (!backendSyncStatusEl || !backendSyncTextEl) return;
+        backendSyncStatusEl.classList.remove("is-sending", "is-success", "is-offline");
+        if (mode === "sending") {
+          backendSyncStatusEl.classList.add("is-sending");
+          backendSyncTextEl.textContent = customText || dict.syncSending;
+          if (offlineFallbackBox) offlineFallbackBox.classList.add("hidden");
+        } else if (mode === "success") {
+          lastVerifySyncFailed = false;
+          backendSyncStatusEl.classList.add("is-success");
+          backendSyncTextEl.textContent = customText || dict.syncSuccess;
+          if (offlineFallbackBox) offlineFallbackBox.classList.add("hidden");
+        } else {
+          lastVerifySyncFailed = true;
+          backendSyncStatusEl.classList.add("is-offline");
+          backendSyncTextEl.textContent = customText || dict.syncFallback;
+          if (offlineFallbackBox) offlineFallbackBox.classList.remove("hidden");
+        }
+      }
+
+      async function flushPendingSyncQueue() {
+        if (!hasBackendApi() || isFlushingSyncQueue) return false;
+        if (typeof navigator !== "undefined" && navigator.onLine === false) return false;
+        const queue = readPendingSyncQueue();
+        if (!queue.length) return true;
+
+        isFlushingSyncQueue = true;
+        const remaining = [];
+        const resolvedSerialByRegAt = {};
+        let verifySyncedNow = false;
+
+        try {
+          for (let i = 0; i < queue.length; i++) {
+            const item = queue[i];
+            if (!item || !item.action || !item.record) continue;
+
+            const rec = { ...item.record };
+            if (rec.registeredAt && resolvedSerialByRegAt[rec.registeredAt]) {
+              rec.userId = resolvedSerialByRegAt[rec.registeredAt];
+            }
+
+            const body = { action: item.action, record: rec };
+            if (item.action === "verify") {
+              body.staffPin = STAFF_TEST_PIN;
+            }
+
+            try {
+              const res = await fetch(API_SYNC_ENDPOINT, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(body)
+              });
+              const data = await res.json().catch(() => null);
+              if (!res.ok || !data || data.ok === false) {
+                remaining.push(item);
+                continue;
+              }
+              if (data.serial) {
+                const serialStr = String(data.serial).padStart(3, "0");
+                if (rec.registeredAt) {
+                  resolvedSerialByRegAt[rec.registeredAt] = serialStr;
+                }
+                if (state.registered && state.user.registeredAt === rec.registeredAt) {
+                  state.user.id = serialStr;
+                  saveState();
+                  if (page2UserSerialEl) page2UserSerialEl.textContent = serialStr;
+                }
+              }
+              if (item.action === "verify") {
+                verifySyncedNow = true;
+              }
+            } catch (_) {
+              remaining.push(item);
+            }
+          }
+          writePendingSyncQueue(remaining);
+          if (verifySyncedNow && verifiedDoneStep.classList.contains("active") && remaining.length === 0) {
+            setDoneSyncUI("success");
+          }
+          return remaining.length === 0;
+        } finally {
+          isFlushingSyncQueue = false;
+        }
       }
 
       async function registerUserToGoogleSheets(regRecord) {
@@ -6490,13 +6653,16 @@
             renderVerifyModalTexts();
           }
         } catch (_) {
-          // 網路離線時改用本機備用流水號
+          // 網路離線時排入背景補傳佇列
         }
-        if (!assignedFromServer && state.registered && !state.user.id) {
-          state.user.id = generateUserId();
-          saveState();
-          if (page2UserSerialEl) page2UserSerialEl.textContent = state.user.id;
-          renderVerifyModalTexts();
+        if (!assignedFromServer) {
+          enqueuePendingSync("register", regRecord);
+          if (state.registered && !state.user.id) {
+            state.user.id = generateUserId();
+            saveState();
+            if (page2UserSerialEl) page2UserSerialEl.textContent = state.user.id;
+            renderVerifyModalTexts();
+          }
         }
       }
 
@@ -6538,11 +6704,12 @@
         saveRecordToLocalVerifiedLog(record);
 
         if (!hasBackendApi()) {
-          backendSyncTextEl.textContent = dict.syncPendingLocal;
-          return;
+          enqueuePendingSync("verify", record);
+          setDoneSyncUI("offline", dict.syncPendingLocal);
+          return false;
         }
 
-        backendSyncTextEl.textContent = dict.syncSending;
+        setDoneSyncUI("sending");
         try {
           const res = await fetch(API_SYNC_ENDPOINT, {
             method: "POST",
@@ -6563,14 +6730,22 @@
             saveState();
             if (page2UserSerialEl) page2UserSerialEl.textContent = state.user.id;
           }
-          backendSyncTextEl.textContent = dict.syncSuccess;
+          setDoneSyncUI("success");
+          return true;
         } catch (_) {
-          backendSyncTextEl.textContent = dict.syncFallback;
+          enqueuePendingSync("verify", record);
+          setDoneSyncUI("offline");
+          return false;
         }
       }
 
+      // 防範 Excel / Sheets 公式注入（Formula Injection）
       function csvCell(value) {
-        return `"${String(value ?? "").replace(/"/g, '""')}"`;
+        let str = String(value ?? "");
+        if (/^[=+@\t\r]/.test(str) || (/^-/.test(str) && str.length > 1 && !/^-\d+(\.\d+)?$/.test(str))) {
+          str = "'" + str;
+        }
+        return `"${str.replace(/"/g, '""')}"`;
       }
 
       function downloadCsvBackup() {
@@ -6602,7 +6777,7 @@
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
-        link.download = `ERC_gies2026_${rec.userId}.csv`;
+        link.download = `ERC_gies2026_${rec.userId || "offline"}.csv`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -6610,277 +6785,6 @@
 
         vibrate(14);
         showToast(dict.csvExportedToast);
-      }
-
-      // ================= GENERATE DOWNLOADABLE STAMP CARD PNG (CANVAS) =================
-      function drawRoundedRect(ctx, x, y, w, h, r) {
-        ctx.beginPath();
-        ctx.moveTo(x + r, y);
-        ctx.arcTo(x + w, y, x + w, y + h, r);
-        ctx.arcTo(x + w, y + h, x, y + h, r);
-        ctx.arcTo(x, y + h, x, y, r);
-        ctx.arcTo(x, y, x + w, y, r);
-        ctx.closePath();
-      }
-
-      function loadImageSafe(src) {
-        return new Promise((resolve) => {
-          const img = new Image();
-          img.onload = () => resolve(img);
-          img.onerror = () => resolve(null);
-          img.src = src;
-        });
-      }
-
-      async function renderCardCanvas(useExternalPngs) {
-        if (document.fonts && document.fonts.ready) {
-          try { await document.fonts.ready; } catch (_) {}
-        }
-        const dict = t();
-        const count = getPointCount();
-        const W = 860;
-        const H = 1280;
-        const canvas = document.createElement("canvas");
-        canvas.width = W;
-        canvas.height = H;
-        const ctx = canvas.getContext("2d");
-        const fontStack = state.lang === "en"
-          ? '"BerlinSansFBDemi", "Berlin Sans FB Demi", "XinYiGuanHeiTi", "Huninn", sans-serif'
-          : '"XinYiGuanHeiTi", "字体圈欣意冠黑体", "Huninn", "Zen Maru Gothic", "Microsoft JhengHei", sans-serif';
-
-        // Background gradient
-        const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-        bgGrad.addColorStop(0, "#F4FAFC");
-        bgGrad.addColorStop(0.75, "#EAF4F7");
-        bgGrad.addColorStop(1, "#DFF0F4");
-        ctx.fillStyle = bgGrad;
-        ctx.fillRect(0, 0, W, H);
-
-        // Curved Deep Teal Header
-        const headerGrad = ctx.createLinearGradient(0, 0, W, 360);
-        headerGrad.addColorStop(0, "#0D4B56");
-        headerGrad.addColorStop(0.6, "#125E6A");
-        headerGrad.addColorStop(1, "#166D79");
-        ctx.fillStyle = headerGrad;
-        ctx.fillRect(0, 0, W, 370);
-
-        // Bottom curved mask of header
-        ctx.fillStyle = "#F4FAFC";
-        ctx.beginPath();
-        ctx.ellipse(W / 2, 392, W * 0.64, 72, 0, Math.PI, Math.PI * 2);
-        ctx.lineTo(W, 420);
-        ctx.lineTo(0, 420);
-        ctx.closePath();
-        ctx.fill();
-
-        // Brand title & verified tag
-        ctx.fillStyle = "#FFFFFF";
-        ctx.font = `700 34px ${fontStack}`;
-        ctx.textAlign = "left";
-        ctx.fillText(dict.brandTitle, 54, 94);
-
-        // Verified Pill
-        drawRoundedRect(ctx, 54, 122, 340, 44, 22);
-        ctx.fillStyle = "rgba(255,255,255,0.18)";
-        ctx.fill();
-        ctx.fillStyle = "#8DF5D2";
-        ctx.font = `700 21px ${fontStack}`;
-        ctx.fillText(`✓ ${dict.certHeaderTag}`, 76, 151);
-
-        // Greeting + Progress
-        ctx.fillStyle = "#FFFFFF";
-        ctx.font = `700 28px ${fontStack}`;
-        ctx.fillText(`${dict.greetingPrefix}${state.user.name}${dict.greetingSuffix}`, 54, 222);
-
-        ctx.font = `700 26px ${fontStack}`;
-        ctx.fillStyle = "rgba(255,255,255,0.9)";
-        ctx.fillText(`${dict.progressLabel}  ${count} / ${TOTAL_POINTS}`, 54, 272);
-
-        // Progress Bar
-        drawRoundedRect(ctx, 54, 294, W - 108, 22, 11);
-        ctx.fillStyle = "rgba(255,255,255,0.25)";
-        ctx.fill();
-        if (count > 0) {
-          const fillW = Math.max(24, ((W - 108) * count) / TOTAL_POINTS);
-          const barGrad = ctx.createLinearGradient(54, 0, 54 + fillW, 0);
-          barGrad.addColorStop(0, "#37B8DF");
-          barGrad.addColorStop(1, "#4FD1A7");
-          drawRoundedRect(ctx, 54, 294, fillW, 22, 11);
-          ctx.fillStyle = barGrad;
-          ctx.fill();
-        }
-
-        // Main White Stamp Card
-        ctx.save();
-        ctx.shadowColor = "rgba(14, 80, 91, 0.12)";
-        ctx.shadowBlur = 32;
-        ctx.shadowOffsetY = 12;
-        drawRoundedRect(ctx, 48, 354, W - 96, 370, 36);
-        ctx.fillStyle = "#FFFFFF";
-        ctx.fill();
-        ctx.restore();
-
-        // Draw 3 Activity Stamps
-        const centersX = [W / 2 - 224, W / 2, W / 2 + 224];
-        const centerY = 505;
-        for (let i = 0; i < TOTAL_POINTS; i++) {
-          const cx = centersX[i];
-          const ts = state.stamps[i];
-          const isStamped = Boolean(ts);
-          const act = dict.activities[i];
-
-          // Outer halo ring
-          ctx.beginPath();
-          ctx.arc(cx, centerY, 84, 0, Math.PI * 2);
-          ctx.strokeStyle = isStamped ? "rgba(45, 168, 198, 0.45)" : "rgba(55, 165, 190, 0.28)";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-
-          if (isStamped) {
-            const sGrad = ctx.createLinearGradient(cx - 72, centerY - 72, cx + 72, centerY + 72);
-            sGrad.addColorStop(0, "#2598D9");
-            sGrad.addColorStop(0.5, "#34B2C2");
-            sGrad.addColorStop(1, "#4ECA9F");
-            ctx.beginPath();
-            ctx.arc(cx, centerY, 72, 0, Math.PI * 2);
-            ctx.fillStyle = sGrad;
-            ctx.fill();
-
-            // White Checkmark
-            ctx.beginPath();
-            ctx.moveTo(cx - 28, centerY + 2);
-            ctx.lineTo(cx - 6, centerY + 24);
-            ctx.lineTo(cx + 32, centerY - 22);
-            ctx.strokeStyle = "#FFFFFF";
-            ctx.lineWidth = 10;
-            ctx.lineCap = "round";
-            ctx.lineJoin = "round";
-            ctx.stroke();
-          } else {
-            ctx.beginPath();
-            ctx.arc(cx, centerY, 72, 0, Math.PI * 2);
-            ctx.fillStyle = "#FFFFFF";
-            ctx.fill();
-            ctx.strokeStyle = "#39B5B8";
-            ctx.lineWidth = 6;
-            ctx.stroke();
-
-            ctx.fillStyle = "#5F7E89";
-            ctx.font = `900 26px ${fontStack}`;
-            ctx.textAlign = "center";
-            ctx.fillText(act.shortName, cx, centerY + 9);
-          }
-
-          // Caption & timestamp
-          ctx.textAlign = "center";
-          ctx.fillStyle = isStamped ? "#15867B" : "#7F99A2";
-          ctx.font = `900 24px ${fontStack}`;
-          ctx.fillText(isStamped ? `${act.caption} ✓` : act.caption, cx, centerY + 124);
-
-          ctx.fillStyle = "#6B8B94";
-          ctx.font = `700 18px ${fontStack}`;
-          ctx.fillText(isStamped ? ts : dict.notStamped, cx, centerY + 156);
-        }
-
-        // Thank You & Verification Summary Card
-        ctx.save();
-        ctx.shadowColor = "rgba(14, 80, 91, 0.10)";
-        ctx.shadowBlur = 28;
-        ctx.shadowOffsetY = 10;
-        drawRoundedRect(ctx, 48, 756, W - 96, 286, 32);
-        ctx.fillStyle = "#FFFFFF";
-        ctx.fill();
-        ctx.restore();
-
-        ctx.textAlign = "center";
-        ctx.fillStyle = "#0E505B";
-        ctx.font = `900 34px ${fontStack}`;
-        ctx.fillText(dict.doneThanksTitle, W / 2, 822);
-
-        ctx.fillStyle = "#486872";
-        ctx.font = `700 22px ${fontStack}`;
-        ctx.fillText(dict.certFooterNote, W / 2, 868);
-
-        // Divider
-        ctx.strokeStyle = "#E1EFF3";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(96, 902);
-        ctx.lineTo(W - 96, 902);
-        ctx.stroke();
-
-        // Metadata line (User ID + Verified Time)
-        ctx.fillStyle = "#16789C";
-        ctx.font = `900 22px ${fontStack}`;
-        ctx.fillText(`${dict.akUserId}: ${state.user.id}`, W / 2, 950);
-
-        ctx.fillStyle = "#5F7A83";
-        ctx.font = `700 21px ${fontStack}`;
-        ctx.fillText(`${dict.certVerifiedAt}: ${state.verifiedAt || formatDateTime(new Date())}`, W / 2, 992);
-
-        // Decorative Images (PNG on HTTP/HTTPS, clean vector fallback if local file:// taints canvas)
-        if (useExternalPngs) {
-          const [birdImg, waveImg, cityImg] = await Promise.all([
-            loadImageSafe("./assets/bird.png"),
-            loadImageSafe("./assets/wave.png"),
-            loadImageSafe("./assets/city.png")
-          ]);
-          if (birdImg) {
-            ctx.drawImage(birdImg, W - 150, 56, 96, (96 * birdImg.height) / birdImg.width);
-          }
-          if (waveImg) {
-            const waveH = (W * waveImg.height) / waveImg.width;
-            ctx.drawImage(waveImg, 0, H - waveH - 30, W, waveH);
-          }
-          if (cityImg) {
-            const cityW = 540;
-            const cityH = (cityW * cityImg.height) / cityImg.width;
-            ctx.drawImage(cityImg, (W - cityW) / 2, H - cityH, cityW, cityH);
-          }
-        } else {
-          // Crisp matching vector waves & skyline fallback for local file:// export
-          ctx.strokeStyle = "rgba(45, 165, 208, 0.5)";
-          ctx.lineWidth = 8;
-          ctx.beginPath();
-          ctx.moveTo(0, H - 105);
-          ctx.bezierCurveTo(260, H - 155, 560, H - 55, W, H - 115);
-          ctx.stroke();
-
-          ctx.strokeStyle = "rgba(76, 201, 161, 0.55)";
-          ctx.lineWidth = 6;
-          ctx.beginPath();
-          ctx.moveTo(0, H - 80);
-          ctx.bezierCurveTo(280, H - 125, 580, H - 30, W, H - 90);
-          ctx.stroke();
-
-          const bldgs = [
-            { x: 240, w: 46, h: 110, c: "#187B9C" },
-            { x: 296, w: 50, h: 145, c: "#0E4E5E" },
-            { x: 356, w: 58, h: 175, c: "#249AD9" },
-            { x: 424, w: 48, h: 125, c: "#125E6A" },
-            { x: 482, w: 54, h: 155, c: "#45C29B" },
-            { x: 546, w: 46, h: 105, c: "#166D79" }
-          ];
-          bldgs.forEach((b) => {
-            ctx.fillStyle = b.c;
-            ctx.fillRect(b.x, H - b.h, b.w, b.h);
-          });
-        }
-
-        return canvas;
-      }
-
-      async function generateStampCardCertificateImage() {
-        try {
-          const canvas = await renderCardCanvas(true);
-          currentCardImageDataUrl = canvas.toDataURL("image/png");
-          certPreviewImg.src = currentCardImageDataUrl;
-        } catch (_) {
-          // If opened via local file:// (canvas tainted by local PNGs), seamlessly render clean untainted fallback
-          const fallbackCanvas = await renderCardCanvas(false);
-          currentCardImageDataUrl = fallbackCanvas.toDataURL("image/png");
-          certPreviewImg.src = currentCardImageDataUrl;
-        }
       }
 
       // Staff clicks "認證完成" (blocked if already verified once!)
@@ -6904,34 +6808,37 @@
         launchConfetti();
 
         const record = buildVerificationRecord();
-        syncRecordToBackendCsvDrive(record);
-        await generateStampCardCertificateImage();
+        await syncRecordToBackendCsvDrive(record);
       });
 
-      // Allow re-viewing existing stamp card PNG without re-verifying or sending duplicate CSV row
-      reopenCertBtn.addEventListener("click", async () => {
+      // Allow re-viewing verification completion status without sending duplicate record
+      reopenCertBtn.addEventListener("click", () => {
         vibrate(12);
         renderVerifyModalTexts();
-        backendSyncTextEl.textContent = t().alreadyVerifiedSub(state.verifiedAt);
+        const hasQueuedVerify = readPendingSyncQueue().some((item) => item && item.action === "verify");
+        setDoneSyncUI(lastVerifySyncFailed || hasQueuedVerify ? "offline" : "success");
         showStaffStep("done");
-        await generateStampCardCertificateImage();
       });
 
-      // Download Stamp Card PNG Image to phone
-      downloadCardImgBtn.addEventListener("click", async () => {
-        if (!currentCardImageDataUrl) {
-          await generateStampCardCertificateImage();
-        }
-        vibrate(14);
-        const link = document.createElement("a");
-        const safeName = (state.user.name || "user").replace(/[\\/:*?"<>|\s]+/g, "_");
-        link.href = currentCardImageDataUrl;
-        link.download = `ERC_gies2026_${safeName}_${state.user.id}.png`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        showToast(t().downloadCardImgToast);
-      });
+      if (retrySyncBtn) {
+        retrySyncBtn.addEventListener("click", async () => {
+          vibrate(14);
+          const dict = t();
+          setDoneSyncUI("sending");
+          const flushed = await flushPendingSyncQueue();
+          if (flushed) {
+            setDoneSyncUI("success");
+            showToast(dict.retrySyncSuccessToast);
+          } else {
+            const ok = await syncRecordToBackendCsvDrive(buildVerificationRecord());
+            if (ok) {
+              showToast(dict.retrySyncSuccessToast);
+            } else {
+              showToast(dict.retrySyncFailToast);
+            }
+          }
+        });
+      }
 
       downloadCsvBackupBtn.addEventListener("click", downloadCsvBackup);
 
@@ -7140,7 +7047,7 @@
         const currentLang = state.lang;
         const currentFont = state.fontSize;
         state = createFreshState(currentLang, currentFont);
-        currentCardImageDataUrl = "";
+        lastVerifySyncFailed = false;
         saveState();
 
         userNameInput.value = "";
@@ -7286,7 +7193,7 @@
           const currentLang = state.lang;
           const currentFont = state.fontSize;
           state = createFreshState(currentLang, currentFont);
-          currentCardImageDataUrl = "";
+          lastVerifySyncFailed = false;
           saveState();
 
           userNameInput.value = "";
@@ -7534,10 +7441,22 @@
         });
       }
 
+      // Auto-retry any offline queued sync records as soon as network returns
+      window.addEventListener("online", () => {
+        flushPendingSyncQueue();
+        fetchDynamicSurveysFromSheets();
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && navigator.onLine) {
+          flushPendingSyncQueue();
+        }
+      });
+
       // Initialize app
       initGenderAvatars();
       initStampSlots();
       syncUI();
+      flushPendingSyncQueue();
       fetchDynamicSurveysFromSheets();
       initScrollLevitation();
       initStampBgMotionTilt();
