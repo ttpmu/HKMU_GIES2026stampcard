@@ -3688,34 +3688,12 @@
         </div>
 
         <!-- Per-Activity Stamp Timestamps -->
-        <div class="timestamp-box" style="margin-bottom: 12px;">
+        <div class="timestamp-box" style="margin-bottom: 14px;">
           <div class="timestamp-box-title">
             <span id="timestampBoxTitle">各活動印花蓋印時間</span>
             <span id="timestampCountText" style="font-size: 11.5px; color: var(--text-muted);">0 / 3</span>
           </div>
           <ul class="timestamp-list" id="timestampList"></ul>
-        </div>
-
-        <!-- Survey Answers Review (for Staff Verification) -->
-        <div class="survey-review-box">
-          <div class="timestamp-box-title" style="margin-bottom: 7px;">
-            <span id="surveyReviewTitle">問卷回覆內容</span>
-          </div>
-          <ul class="survey-review-list" id="staffSurveyList"></ul>
-        </div>
-
-        <!-- Staff Notes Field (Included in CSV / Drive Sync) -->
-        <div class="staff-note-box">
-          <label for="staffNoteInput" class="timestamp-box-title" style="margin-bottom: 0;">
-            <span id="staffNoteLabel">人員備註欄</span>
-            <span style="font-size: 11px; color: var(--text-soft); font-weight: 500;" id="staffNoteOptTag">選填</span>
-          </label>
-          <textarea
-            id="staffNoteInput"
-            class="staff-note-textarea"
-            maxlength="200"
-            placeholder="可填寫現場核算備註、贈品領取記錄等（會一併寫入 CSV／Drive）..."
-          ></textarea>
         </div>
 
         <!-- Staff 3 Action Options: 1) 認證完成, 2) 重設 Stamp Card, 3) 關閉視窗 -->
@@ -3936,41 +3914,39 @@
               badge: "第 1 站 · 太極體驗（需人員密碼核算）",
               title: "太極體驗人員核算",
               sub: "完成現場太極活動後，請交由人員輸入內部密碼蓋印",
-              desc: "請完成現場太極體驗，並出示此畫面由工作人員輸入 4 位數內部密碼完成核算。",
+              desc: "請完成現場太極體驗，並出示此畫面由工作人員輸入 4 位數內部密碼完成蓋印。",
               completeBtn: "人員密碼認證"
             },
             {
               key: "survey1",
               shortName: "太極電玩調查",
               caption: "太極電玩調查",
-              badge: "第 2 站 · 太極電玩調查",
-              title: "太極電玩調查",
-              sub: "填寫簡短回饋即可獲得第 2 個印花（題目可再調整）",
-              question: "請問您目前對本次活動與太極體驗的滿意度？",
-              choices: ["非常滿意", "滿意", "普通", "還可更好"],
-              completeBtn: "送出太極電玩調查並蓋印"
+              badge: "第 2 站 · 太極電玩調查（需人員密碼核算）",
+              title: "太極電玩調查人員核算",
+              sub: "完成現場太極電玩調查後，請交由人員輸入內部密碼蓋印",
+              desc: "請完成現場太極電玩調查，並出示此畫面由工作人員輸入 4 位數內部密碼完成蓋印。",
+              completeBtn: "人員密碼認證"
             },
             {
               key: "survey2",
               shortName: "問卷二",
               caption: "問卷二",
-              badge: "第 3 站 · 活動問卷（二）",
-              title: "活動問卷（二）",
-              sub: "填寫最後一份問卷即可集齊印花（題目可再調整）",
-              question: "您今天最喜歡活動中的哪個環節？",
-              choices: ["太極互動", "場地氛圍", "工作人員服務", "整體流程"],
-              completeBtn: "送出問卷二並蓋印"
+              badge: "第 3 站 · 問卷二（需人員密碼核算）",
+              title: "問卷二人員核算",
+              sub: "完成現場問卷二後，請交由人員輸入內部密碼蓋印",
+              desc: "請完成現場問卷二，並出示此畫面由工作人員輸入 4 位數內部密碼完成蓋印。",
+              completeBtn: "人員密碼認證"
             }
           ],
-          cancelActivityBtn: "稍後再填",
+          cancelActivityBtn: "關閉視窗",
           selectChoiceToast: "請先點選一個選項再送出",
           stampAriaDone: (name) => `${name}已完成蓋印`,
           stampAriaWait: (name) => `${name}等待蓋印，點擊前往參與`,
           rulesTitleMain: "活動對應說明",
           rulesTitleSub: "",
           rules: [
-            "第 1 個印花「太極體驗」須由現場工作人員輸入內部密碼核算蓋印；第 2、3 個對應「太極電玩調查」與「問卷二」。",
-            "每次蓋印系統皆會自動記錄精確時間，並綁定您的專屬內部用戶編號作活動分析。",
+            "「太極」、「太極電玩調查」與「問卷二」三個活動印花，均須於完成後交由現場工作人員輸入內部密碼蓋印。",
+            "每次蓋印系統皆會自動記錄精確時間，並綁定您的專屬用戶編號作活動統計。",
             "集齊後請出示畫面交由現場人員輸入密碼核算，完成後即可領取活動贈品。"
           ],
           ctaMain: "人員核算頁",
@@ -3978,18 +3954,17 @@
           pinTitle: "人員核算密碼認證",
           pinSub: "請由現場工作人員輸入 4 位數密碼進入核算頁",
           cancelStampPinTitle: "人員印花管理認證",
-          cancelStampPinSub: (name) => `請由工作人員輸入 4 位數密碼，查看「${name}」答題紀錄或取消印花`,
+          cancelStampPinSub: (name) => `請由工作人員輸入 4 位數密碼，查看「${name}」蓋印紀錄或取消印花`,
           singleStampModalTitle: "印花紀錄與人員管理",
-          singleStampModalSub: "查看該活動蓋印與問卷答題紀錄，或取消此印花",
+          singleStampModalSub: "查看該活動蓋印紀錄，或取消此印花",
           singleStampInfoTitle: "印花基本紀錄",
           ssKeyActivity: "活動項目",
           ssKeyTime: "蓋印時間",
           ssKeyUser: "參加者",
           ssKeyUserId: "用戶編號",
-          singleStampSurveyTitle: "問卷答題紀錄",
-          singleStampTaichiTitle: "太極活動核對紀錄",
-          singleStampTaichiDesc: "現場活動項目：太極體驗",
-          singleStampTaichiStatus: "已完成現場太極體驗並通過工作人員密碼核對 ✓",
+          singleStampTaichiTitle: "現場活動核對紀錄",
+          singleStampStationDesc: (name) => `現場活動項目：${name}`,
+          singleStampTaichiStatus: "已完成現場活動並通過工作人員密碼核對 ✓",
           confirmCancelSingleStampBtn: "取消此印花",
           editAnswerBtn: "更改答題",
           saveAnswerBtn: "儲存答題",
@@ -4054,9 +4029,7 @@
             "印花進度",
             "印花1(太極)時間",
             "印花2(太極電玩調查)時間",
-            "太極電玩調查回覆",
             "印花3(問卷二)時間",
-            "問卷二回覆",
             "人員認證時間",
             "狀態"
           ],
@@ -4130,34 +4103,32 @@
               key: "survey1",
               shortName: "Tai Chi Game Survey",
               caption: "Tai Chi Game Survey",
-              badge: "Station 2 · Tai Chi Game Survey",
-              title: "Tai Chi Game Survey",
-              sub: "Quick feedback to collect Stamp #2 (questions customizable)",
-              question: "How satisfied are you with the event & Tai Chi experience so far?",
-              choices: ["Very Satisfied", "Satisfied", "Neutral", "Could Improve"],
-              completeBtn: "Submit & Stamp"
+              badge: "Station 2 · Tai Chi Game Survey (Staff PIN Required)",
+              title: "Tai Chi Game Survey Verification",
+              sub: "After finishing the survey, staff enters the 4-digit internal PIN",
+              desc: "Once you finish the Tai Chi Game Survey, please show this screen to event staff to enter the 4-digit internal PIN and stamp your card.",
+              completeBtn: "Staff PIN Verify"
             },
             {
               key: "survey2",
               shortName: "Survey 2",
               caption: "Survey 2",
-              badge: "Station 3 · Survey 2",
-              title: "Event Survey 2",
-              sub: "Final quick survey to complete your card (questions customizable)",
-              question: "Which part of today's event did you enjoy the most?",
-              choices: ["Tai Chi Session", "Atmosphere", "Staff Service", "Overall Flow"],
-              completeBtn: "Submit Survey 2 & Stamp"
+              badge: "Station 3 · Survey 2 (Staff PIN Required)",
+              title: "Survey 2 Verification",
+              sub: "After finishing Survey 2, staff enters the 4-digit internal PIN",
+              desc: "Once you finish Survey 2, please show this screen to event staff to enter the 4-digit internal PIN and stamp your card.",
+              completeBtn: "Staff PIN Verify"
             }
           ],
-          cancelActivityBtn: "Later",
+          cancelActivityBtn: "Close",
           selectChoiceToast: "Please select an option first",
           stampAriaDone: (name) => `${name} collected`,
           stampAriaWait: (name) => `${name} waiting, tap to participate`,
           rulesTitleMain: "Activity Guide",
           rulesTitleSub: "Info",
           rules: [
-            "Stamp 1 (Tai Chi) requires event staff internal PIN verification; Stamps 2 & 3 are Tai Chi Game Survey and Survey 2.",
-            "Each stamp automatically records its exact timestamp under your internal User ID for analytics.",
+            "All 3 stamps (Tai Chi, Tai Chi Game Survey, and Survey 2) are stamped by event staff using the 4-digit internal PIN upon completion.",
+            "Each stamp automatically records its exact timestamp under your User ID for event analytics.",
             "Show this screen to event staff for PIN verification to redeem your event gift."
           ],
           ctaMain: "Staff Verification",
@@ -4167,16 +4138,15 @@
           cancelStampPinTitle: "Staff Stamp Access PIN",
           cancelStampPinSub: (name) => `Staff: enter 4-digit PIN to view "${name}" record or cancel stamp`,
           singleStampModalTitle: "Stamp Record & Management",
-          singleStampModalSub: "Review the stamp timestamp & survey answer, or cancel this stamp",
+          singleStampModalSub: "Review the stamp timestamp or cancel this stamp",
           singleStampInfoTitle: "Stamp Details",
           ssKeyActivity: "Activity",
           ssKeyTime: "Stamped At",
           ssKeyUser: "Participant",
           ssKeyUserId: "User ID",
-          singleStampSurveyTitle: "Survey Response Record",
-          singleStampTaichiTitle: "Tai Chi Verification Record",
-          singleStampTaichiDesc: "On-site activity: Tai Chi Experience",
-          singleStampTaichiStatus: "Completed on-site Tai Chi & verified by staff PIN ✓",
+          singleStampTaichiTitle: "On-Site Verification Record",
+          singleStampStationDesc: (name) => `Activity: ${name}`,
+          singleStampTaichiStatus: "Completed on-site and verified by staff PIN ✓",
           confirmCancelSingleStampBtn: "Cancel This Stamp",
           editAnswerBtn: "Edit Answer",
           saveAnswerBtn: "Save Answer",
@@ -4241,9 +4211,7 @@
             "Progress",
             "Stamp 1 (Tai Chi) Time",
             "Stamp 2 (Tai Chi Game Survey) Time",
-            "Tai Chi Game Survey Answer",
             "Stamp 3 (Survey 2) Time",
-            "Survey 2 Answer",
             "Verified At",
             "Status"
           ],
@@ -5328,40 +5296,6 @@
           })
           .join("");
 
-        // Render Survey 1 & Survey 2 answers for staff review
-        surveyReviewTitleEl.textContent = dict.surveyReviewTitle;
-        const surveyItems = [
-          {
-            label: dict.activities[1].caption,
-            question: dict.activities[1].question,
-            answer: state.surveyAnswers.survey1
-          },
-          {
-            label: dict.activities[2].caption,
-            question: dict.activities[2].question,
-            answer: state.surveyAnswers.survey2
-          }
-        ];
-        staffSurveyListEl.innerHTML = surveyItems
-          .map((item) => {
-            const hasAns = Boolean(item.answer);
-            return `
-              <li class="survey-review-item">
-                <span class="survey-review-q">${item.label}：${item.question}</span>
-                <span class="survey-review-a ${hasAns ? "" : "empty"}">${hasAns ? item.answer : dict.surveyNotAnswered}</span>
-              </li>
-            `;
-          })
-          .join("");
-
-        // Sync Staff Notes input & labels
-        staffNoteLabelEl.textContent = dict.staffNoteLabel;
-        staffNoteOptTagEl.textContent = dict.staffNoteOptTag;
-        staffNoteInput.placeholder = dict.staffNotePlaceholder;
-        if (document.activeElement !== staffNoteInput) {
-          staffNoteInput.value = state.staffNote || "";
-        }
-
         // Duplicate verification guard banner & button state
         const isAlreadyVerified = Boolean(state.verifiedAt);
         alreadyVerifiedAlertEl.classList.toggle("visible", isAlreadyVerified);
@@ -5407,44 +5341,13 @@
           ssValUser.textContent = state.user.name || "-";
           ssValUserId.textContent = state.user.id || "-";
 
-          if (idx === 0) {
-            singleStampRecordTitle.textContent = dict.singleStampTaichiTitle;
-            singleStampQuestionText.textContent = dict.singleStampTaichiDesc;
-            singleStampAnswerText.textContent = dict.singleStampTaichiStatus;
-            singleStampAnswerText.classList.remove("empty");
-            editSingleSurveyBtn.style.display = "none";
-            singleSurveyEditor.style.display = "none";
-            isEditingSingleSurvey = false;
-          } else {
-            const ans = idx === 1 ? state.surveyAnswers.survey1 : state.surveyAnswers.survey2;
-            singleStampRecordTitle.textContent = dict.singleStampSurveyTitle;
-            singleStampQuestionText.textContent = act.question;
-            singleStampAnswerText.textContent = ans || dict.surveyNotAnswered;
-            singleStampAnswerText.classList.toggle("empty", !ans);
-            editSingleSurveyBtnText.textContent = dict.editAnswerBtn;
-            cancelSingleSurveyEditBtn.textContent = dict.editNameCancel;
-            saveSingleSurveyEditBtn.textContent = dict.saveAnswerBtn;
-            editSingleSurveyBtn.style.display = isEditingSingleSurvey ? "none" : "inline-flex";
-            singleSurveyEditor.style.display = isEditingSingleSurvey ? "flex" : "none";
-
-            if (isEditingSingleSurvey) {
-              singleSurveyChoiceChips.innerHTML = act.choices
-                .map((choice) => {
-                  const sel = choice === singleSurveyEditDraft ? " selected" : "";
-                  return `<button type="button" class="choice-chip${sel}" data-single-choice="${choice}">${choice}</button>`;
-                })
-                .join("");
-              singleSurveyChoiceChips.querySelectorAll("[data-single-choice]").forEach((chip) => {
-                chip.addEventListener("click", () => {
-                  vibrate(10);
-                  singleSurveyEditDraft = chip.dataset.singleChoice;
-                  singleSurveyChoiceChips.querySelectorAll("[data-single-choice]").forEach((c) => {
-                    c.classList.toggle("selected", c === chip);
-                  });
-                });
-              });
-            }
-          }
+          singleStampRecordTitle.textContent = dict.singleStampTaichiTitle;
+          singleStampQuestionText.textContent = dict.singleStampStationDesc(act.caption);
+          singleStampAnswerText.textContent = dict.singleStampTaichiStatus;
+          singleStampAnswerText.classList.remove("empty");
+          editSingleSurveyBtn.style.display = "none";
+          singleSurveyEditor.style.display = "none";
+          isEditingSingleSurvey = false;
 
           confirmCancelSingleStampText.textContent = dict.confirmCancelSingleStampBtn;
           singleStampCloseBtn.textContent = dict.closeBtn;
@@ -5871,7 +5774,7 @@
       });
 
       function handleTaichiPinDigit(digit) {
-        if (activeActivityIndex !== 0 || !activityModal.classList.contains("open")) return;
+        if (activeActivityIndex < 0 || activeActivityIndex >= TOTAL_POINTS || !activityModal.classList.contains("open")) return;
         if (taichiPinBuffer.length >= 4) return;
 
         vibrate(10);
@@ -5882,23 +5785,30 @@
           if (taichiPinBuffer === STAFF_TEST_PIN) {
             vibrate([16, 22, 20]);
             const dict = t();
-            const act = dict.activities[0];
-            state.stamps[0] = formatDateTime(new Date());
+            const stampedIdx = activeActivityIndex;
+            const act = dict.activities[stampedIdx];
+            state.stamps[stampedIdx] = formatDateTime(new Date());
             saveState();
+
+            const finishStampUI = () => {
+              vibrate(50);
+              syncUI(stampedIdx);
+              const count = getPointCount();
+              if (count === TOTAL_POINTS) {
+                launchConfetti();
+                showToast(dict.completedToast);
+              } else {
+                showToast(dict.stampedToast(act.shortName, count, TOTAL_POINTS));
+              }
+            };
 
             setTimeout(() => {
               closeActivityModal();
-              playTaichiVerificationAnimation(() => {
-                vibrate(50);
-                syncUI(0);
-                const count = getPointCount();
-                if (count === TOTAL_POINTS) {
-                  launchConfetti();
-                  showToast(dict.completedToast);
-                } else {
-                  showToast(dict.stampedToast(act.shortName, count, TOTAL_POINTS));
-                }
-              });
+              if (stampedIdx === 0) {
+                playTaichiVerificationAnimation(finishStampUI);
+              } else {
+                finishStampUI();
+              }
             }, 140);
           } else {
             vibrate([30, 30, 30]);
@@ -6026,188 +5936,50 @@
         activityModalTitle.textContent = act.title;
         activityModalSub.textContent = act.sub;
         activityBadgeText.textContent = act.badge;
-        cancelActivityBtn.textContent = index === 0 ? dict.closeBtn : dict.cancelActivityBtn;
+        cancelActivityBtn.textContent = dict.closeBtn;
         completeActivityBtn.textContent = act.completeBtn;
 
-        if (index === 0) {
-          // Stamp 1 (Tai Chi): Staff internal PIN (1234) verification required
+        // All 3 stations require staff internal PIN (1234) verification to stamp
+        taichiPinBuffer = "";
+        completeActivityBtn.style.display = "none";
+        activityModalBody.innerHTML = `
+          <p class="activity-desc" style="margin-bottom: 10px;">${act.desc}</p>
+          <div class="pin-dots" id="taichiPinDots" style="margin: 12px 0 6px;">
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+          </div>
+          <p class="pin-hint-note" id="taichiPinHint" style="text-align:center; margin-bottom: 10px;">${dict.pinHintDefault}</p>
+          <div class="pin-keypad" style="margin-bottom: 2px;">
+            <button type="button" class="pin-key" data-taichi-digit="1">1</button>
+            <button type="button" class="pin-key" data-taichi-digit="2">2</button>
+            <button type="button" class="pin-key" data-taichi-digit="3">3</button>
+            <button type="button" class="pin-key" data-taichi-digit="4">4</button>
+            <button type="button" class="pin-key" data-taichi-digit="5">5</button>
+            <button type="button" class="pin-key" data-taichi-digit="6">6</button>
+            <button type="button" class="pin-key" data-taichi-digit="7">7</button>
+            <button type="button" class="pin-key" data-taichi-digit="8">8</button>
+            <button type="button" class="pin-key" data-taichi-digit="9">9</button>
+            <button type="button" class="pin-key pin-key-muted" id="taichiPinClearBtn">${dict.pinClear}</button>
+            <button type="button" class="pin-key" data-taichi-digit="0">0</button>
+            <button type="button" class="pin-key pin-key-muted" id="taichiPinBackBtn" aria-label="退格">⌫</button>
+          </div>
+        `;
+
+        activityModalBody.querySelectorAll("[data-taichi-digit]").forEach((btn) => {
+          btn.addEventListener("click", () => handleTaichiPinDigit(btn.dataset.taichiDigit));
+        });
+        document.getElementById("taichiPinClearBtn").addEventListener("click", () => {
+          vibrate(10);
           taichiPinBuffer = "";
-          completeActivityBtn.style.display = "none";
-          activityModalBody.innerHTML = `
-            <p class="activity-desc" style="margin-bottom: 10px;">${act.desc}</p>
-            <div class="pin-dots" id="taichiPinDots" style="margin: 12px 0 6px;">
-              <span class="pin-dot"></span>
-              <span class="pin-dot"></span>
-              <span class="pin-dot"></span>
-              <span class="pin-dot"></span>
-            </div>
-            <p class="pin-hint-note" id="taichiPinHint" style="text-align:center; margin-bottom: 10px;">${dict.pinHintDefault}</p>
-            <div class="pin-keypad" style="margin-bottom: 2px;">
-              <button type="button" class="pin-key" data-taichi-digit="1">1</button>
-              <button type="button" class="pin-key" data-taichi-digit="2">2</button>
-              <button type="button" class="pin-key" data-taichi-digit="3">3</button>
-              <button type="button" class="pin-key" data-taichi-digit="4">4</button>
-              <button type="button" class="pin-key" data-taichi-digit="5">5</button>
-              <button type="button" class="pin-key" data-taichi-digit="6">6</button>
-              <button type="button" class="pin-key" data-taichi-digit="7">7</button>
-              <button type="button" class="pin-key" data-taichi-digit="8">8</button>
-              <button type="button" class="pin-key" data-taichi-digit="9">9</button>
-              <button type="button" class="pin-key pin-key-muted" id="taichiPinClearBtn">${dict.pinClear}</button>
-              <button type="button" class="pin-key" data-taichi-digit="0">0</button>
-              <button type="button" class="pin-key pin-key-muted" id="taichiPinBackBtn" aria-label="退格">⌫</button>
-            </div>
-          `;
-
-          activityModalBody.querySelectorAll("[data-taichi-digit]").forEach((btn) => {
-            btn.addEventListener("click", () => handleTaichiPinDigit(btn.dataset.taichiDigit));
-          });
-          document.getElementById("taichiPinClearBtn").addEventListener("click", () => {
-            vibrate(10);
-            taichiPinBuffer = "";
-            updateTaichiPinUI(false);
-          });
-          document.getElementById("taichiPinBackBtn").addEventListener("click", () => {
-            vibrate(10);
-            taichiPinBuffer = taichiPinBuffer.slice(0, -1);
-            updateTaichiPinUI(false);
-          });
-        } else {
-          completeActivityBtn.style.display = "";
-          const stationKey = index === 1 ? "survey1" : "survey2";
-          const questions = getQuestionsForStation(stationKey);
-          const isEn = state.lang === "en";
-          const multiTag = isEn ? "Multi-select" : "可複選";
-          const optTag = isEn ? "Optional" : "選填";
-          const textPlaceholder = isEn ? "Type your answer here..." : "請輸入您的意見或回饋...";
-
-          const blocksHtml = questions
-            .map((q, qIdx) => {
-              const qText = isEn ? (q.questionEn || q.questionZh) : (q.questionZh || q.questionEn);
-              const qOpts = isEn
-                ? (q.optionsEn && q.optionsEn.length ? q.optionsEn : q.optionsZh || [])
-                : (q.optionsZh && q.optionsZh.length ? q.optionsZh : q.optionsEn || []);
-              const qKey = `q_${qIdx}`;
-              const prefix = questions.length > 1 ? `${qIdx + 1}. ` : "";
-              const reqStar = q.required ? `<span class="req-star">*</span>` : "";
-              const tagHtml = q.type === "multi"
-                ? `<span class="survey-q-tag">${multiTag}</span>`
-                : (!q.required ? `<span class="survey-q-tag">${optTag}</span>` : "");
-
-              let controlHtml = "";
-              if (q.type === "scale") {
-                const scaleCfg = parseScaleConfig(q, isEn);
-                const currentVal = surveyDraftAnswers[qKey] !== undefined && surveyDraftAnswers[qKey] !== null
-                  ? String(surveyDraftAnswers[qKey])
-                  : "";
-                const btns = scaleCfg.values
-                  .map((n) => {
-                    const sel = currentVal === String(n) ? " selected" : "";
-                    return `<button type="button" class="scale-btn${sel}" data-qkey="${qKey}" data-qtype="scale" data-val="${n}">${n}</button>`;
-                  })
-                  .join("");
-                const rowClass = scaleCfg.compact ? "scale-row scale-compact" : "scale-row";
-                controlHtml = `
-                  <div class="${rowClass}" style="--scale-cols:${scaleCfg.cols};">${btns}</div>
-                  <div class="scale-anchors">
-                    <span>${scaleCfg.min} ${escapeHtml(scaleCfg.lowLabel)}</span>
-                    <span>${scaleCfg.max} ${escapeHtml(scaleCfg.highLabel)}</span>
-                  </div>
-                `;
-              } else if (q.type === "text") {
-                const currentText = surveyDraftAnswers[qKey] || "";
-                controlHtml = `
-                  <textarea class="survey-text-input" data-qkey="${qKey}" data-qtype="text" maxlength="300" placeholder="${escapeHtml(textPlaceholder)}">${escapeHtml(currentText)}</textarea>
-                `;
-              } else if (q.type === "multi") {
-                const selectedArr = Array.isArray(surveyDraftAnswers[qKey]) ? surveyDraftAnswers[qKey] : [];
-                const chips = qOpts
-                  .map((opt) => {
-                    const isSel = selectedArr.includes(opt);
-                    return `<button type="button" class="choice-chip${isSel ? " selected" : ""}" data-qkey="${qKey}" data-qtype="multi" data-val="${escapeHtml(opt)}">${isSel ? "✓ " : ""}${escapeHtml(opt)}</button>`;
-                  })
-                  .join("");
-                controlHtml = `<div class="choice-chips">${chips}</div>`;
-              } else {
-                const currentSingle = surveyDraftAnswers[qKey] || "";
-                const chips = qOpts
-                  .map((opt) => {
-                    const isSel = currentSingle === opt;
-                    return `<button type="button" class="choice-chip${isSel ? " selected" : ""}" data-qkey="${qKey}" data-qtype="single" data-val="${escapeHtml(opt)}">${escapeHtml(opt)}</button>`;
-                  })
-                  .join("");
-                controlHtml = `<div class="choice-chips">${chips}</div>`;
-              }
-
-              return `
-                <div class="survey-q-block" data-qblock="${qKey}">
-                  <div class="survey-q-head">
-                    <p class="activity-question">${escapeHtml(prefix + qText)} ${reqStar}</p>
-                    ${tagHtml}
-                  </div>
-                  ${controlHtml}
-                </div>
-              `;
-            })
-            .join("");
-
-          activityModalBody.innerHTML = `<div class="survey-questions-stack">${blocksHtml}</div>`;
-
-          // Bind single-choice & multi-choice chip taps
-          activityModalBody.querySelectorAll(".choice-chip[data-qkey]").forEach((chip) => {
-            chip.addEventListener("click", () => {
-              vibrate(10);
-              const qKey = chip.dataset.qkey;
-              const qType = chip.dataset.qtype;
-              const val = chip.dataset.val;
-              const blockEl = activityModalBody.querySelector(`[data-qblock="${qKey}"]`);
-              if (blockEl) blockEl.classList.remove("has-error");
-
-              if (qType === "multi") {
-                const arr = Array.isArray(surveyDraftAnswers[qKey]) ? [...surveyDraftAnswers[qKey]] : [];
-                const pos = arr.indexOf(val);
-                if (pos === -1) {
-                  arr.push(val);
-                } else {
-                  arr.splice(pos, 1);
-                }
-                surveyDraftAnswers[qKey] = arr;
-                const isNowSel = pos === -1;
-                chip.classList.toggle("selected", isNowSel);
-                chip.textContent = isNowSel ? `✓ ${val}` : val;
-              } else {
-                surveyDraftAnswers[qKey] = val;
-                activityModalBody.querySelectorAll(`.choice-chip[data-qkey="${qKey}"]`).forEach((c) => {
-                  c.classList.toggle("selected", c === chip);
-                });
-              }
-            });
-          });
-
-          // Bind 1-5 scale score buttons
-          activityModalBody.querySelectorAll(".scale-btn[data-qkey]").forEach((btn) => {
-            btn.addEventListener("click", () => {
-              vibrate(10);
-              const qKey = btn.dataset.qkey;
-              const val = btn.dataset.val;
-              const blockEl = activityModalBody.querySelector(`[data-qblock="${qKey}"]`);
-              if (blockEl) blockEl.classList.remove("has-error");
-              surveyDraftAnswers[qKey] = val;
-              activityModalBody.querySelectorAll(`.scale-btn[data-qkey="${qKey}"]`).forEach((b) => {
-                b.classList.toggle("selected", b === btn);
-              });
-            });
-          });
-
-          // Bind open text inputs
-          activityModalBody.querySelectorAll(".survey-text-input[data-qkey]").forEach((ta) => {
-            ta.addEventListener("input", () => {
-              const qKey = ta.dataset.qkey;
-              surveyDraftAnswers[qKey] = ta.value;
-              const blockEl = activityModalBody.querySelector(`[data-qblock="${qKey}"]`);
-              if (blockEl && ta.value.trim()) blockEl.classList.remove("has-error");
-            });
-          });
-        }
+          updateTaichiPinUI(false);
+        });
+        document.getElementById("taichiPinBackBtn").addEventListener("click", () => {
+          vibrate(10);
+          taichiPinBuffer = taichiPinBuffer.slice(0, -1);
+          updateTaichiPinUI(false);
+        });
       }
 
       function openActivityModal(index) {
@@ -6217,9 +5989,6 @@
         activityModal.classList.add("open");
         activityModal.setAttribute("aria-hidden", "false");
         document.body.style.overflow = "hidden";
-        if (index > 0) {
-          fetchDynamicSurveysFromSheets();
-        }
       }
 
       function closeActivityModal() {
@@ -6710,10 +6479,12 @@
         }
       }
 
-      staffNoteInput.addEventListener("input", () => {
-        state.staffNote = staffNoteInput.value;
-        saveState();
-      });
+      if (staffNoteInput) {
+        staffNoteInput.addEventListener("input", () => {
+          state.staffNote = staffNoteInput.value;
+          saveState();
+        });
+      }
 
       function saveRecordToLocalVerifiedLog(record) {
         try {
@@ -6783,9 +6554,7 @@
           rec.progress,
           rec.stamp1_taichi_time || dict.notStamped,
           rec.stamp2_survey1_time || dict.notStamped,
-          rec.survey1_answer || "-",
           rec.stamp3_survey2_time || dict.notStamped,
-          rec.survey2_answer || "-",
           rec.verifiedAt || formatDateTime(new Date()),
           rec.status || (getPointCount() >= TOTAL_POINTS ? "已完成" : "未完成但已取紀念品")
         ];
@@ -7093,7 +6862,7 @@
 
         userNameInput.value = "";
         userAgeInput.value = "";
-        staffNoteInput.value = "";
+        if (staffNoteInput) staffNoteInput.value = "";
         ageCalcBadge.textContent = "";
         ageCalcBadge.classList.remove("visible");
         selectedGenderDraft = "";
@@ -7239,7 +7008,7 @@
 
           userNameInput.value = "";
           userAgeInput.value = "";
-          staffNoteInput.value = "";
+          if (staffNoteInput) staffNoteInput.value = "";
           ageCalcBadge.textContent = "";
           ageCalcBadge.classList.remove("visible");
           selectedGenderDraft = "";
@@ -7485,7 +7254,6 @@
       // Auto-retry any offline queued sync records as soon as network returns
       window.addEventListener("online", () => {
         flushPendingSyncQueue();
-        fetchDynamicSurveysFromSheets();
       });
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "visible" && navigator.onLine) {
@@ -7498,7 +7266,6 @@
       initStampSlots();
       syncUI();
       flushPendingSyncQueue();
-      fetchDynamicSurveysFromSheets();
       initScrollLevitation();
       initStampBgMotionTilt();
     })();
