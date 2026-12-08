@@ -27,7 +27,7 @@ var MAX_DRIVE_BACKUPS   = 48;
 var TIMEZONE            = "Asia/Hong_Kong";
 
 var RECORD_HEADERS = [
-  "流水號",
+  "用戶編號",
   "註冊時間",
   "名稱",
   "性別",
@@ -39,8 +39,13 @@ var RECORD_HEADERS = [
   "印花3(問卷二)時間",
   "問卷二回覆",
   "人員認證時間",
-  "備註"
+  "狀態"
 ];
+
+var STATUS_IN_PROGRESS  = "進行中";
+var STATUS_COMPLETED    = "已完成";
+var STATUS_PARTIAL_GIFT = "未完成但已取紀念品";
+var STATUS_LOGGED_OUT   = "未完成(用戶已登出)";
 
 var QUESTION_HEADERS = [
   "站別",
@@ -77,9 +82,9 @@ var DEFAULT_QUESTIONS = [
   ]
 ];
 
-var DETAIL_HEADERS = ["送出時間", "流水號", "參加者名稱", "站別", "題號", "題目", "回覆內容"];
-var AUDIT_HEADERS  = ["時間", "Action", "Serial", "結果", "錯誤訊息"];
-var BACKUP_HEADERS = ["備份時間", "Action", "流水號", "參加者名稱", "完整資料快照(JSON)"];
+var DETAIL_HEADERS = ["送出時間", "用戶編號", "參加者名稱", "站別", "題號", "題目", "回覆內容"];
+var AUDIT_HEADERS  = ["時間", "Action", "用戶編號", "結果", "錯誤訊息"];
+var BACKUP_HEADERS = ["備份時間", "Action", "用戶編號", "參加者名稱", "完整資料快照(JSON)"];
 
 var VALID_GENDERS  = ["男", "女", "不透露", "其他", "Male", "Female", "Other", "未填寫"];
 var VALID_STATIONS = ["survey1", "survey2"];
@@ -155,6 +160,9 @@ function doPost(e) {
     if (action === "submit_survey") {
       return handleSubmitSurvey(sheet, rec);
     }
+    if (action === "logout") {
+      return handleLogout(sheet, rec);
+    }
     if (action === "verify") {
       return handleVerify(sheet, rec);
     }
@@ -193,7 +201,7 @@ function handleRegister(sheet, rec) {
     stamp3_survey2_time: "",
     survey2_answer: "",
     verifiedAt: "",
-    note: ""
+    status: STATUS_IN_PROGRESS
   });
 
   sheet.getRange(newRowIndex, 1).setNumberFormat("@");
@@ -256,7 +264,7 @@ function handleSubmitSurvey(sheet, rec) {
       stamp3_survey2_time: stationKey === "survey2" ? stampedAt : sanitizeTime(rec.stamp3_survey2_time),
       survey2_answer: stationKey === "survey2" ? summary : sanitizeText(rec.survey2_answer || "", MAX_SUM_LEN),
       verifiedAt: "",
-      note: ""
+      status: STATUS_IN_PROGRESS
     });
     sheet.getRange(rowIndex, 1).setNumberFormat("@");
     sheet.getRange(rowIndex, 1, 1, RECORD_HEADERS.length).setValues([baseRow]);
@@ -304,6 +312,78 @@ function handleSubmitSurvey(sheet, rec) {
   return jsonOutput({ ok: true, action: "submit_survey", serial: serial, row: rowIndex });
 }
 
+function resolveVerifyStatus(progress, rec) {
+  var p = sanitizeProgress(progress);
+  if (p === "3/3") return STATUS_COMPLETED;
+  return STATUS_PARTIAL_GIFT;
+}
+
+function handleLogout(sheet, rec) {
+  var incomingSerial   = normalizeSerial(rec.serial || rec.userId || "");
+  var existingRowIndex = incomingSerial ? findRowBySerial(sheet, incomingSerial) : -1;
+
+  if (existingRowIndex > 1) {
+    var prev = sheet.getRange(existingRowIndex, 1, 1, RECORD_HEADERS.length).getDisplayValues()[0];
+    // 若已由人員核銷完成，則不覆蓋「已完成」或「未完成但已取紀念品」狀態
+    if (prev[11] && prev[11].trim()) {
+      writeAudit("logout(skip_verified)", incomingSerial, "ok", "");
+      return jsonOutput({ ok: true, action: "logout", serial: incomingSerial, row: existingRowIndex });
+    }
+
+    var updatedRow = buildRecordRow({
+      serial: incomingSerial,
+      registeredAt: prev[1] || sanitizeTime(rec.registeredAt) || formatNow(),
+      name: (prev[2] && prev[2].trim()) ? prev[2] : sanitizeText(rec.name || "", MAX_NAME_LEN),
+      gender: (prev[3] && prev[3].trim() && prev[3] !== "未填寫") ? prev[3] : sanitizeGender(rec.gender),
+      age: (prev[4] && prev[4].trim() && prev[4] !== "未填寫") ? prev[4] : sanitizeAge(rec.age),
+      progress: sanitizeProgress(rec.progress) || prev[5] || "0/3",
+      stamp1_taichi_time: sanitizeTime(rec.stamp1_taichi_time) || prev[6] || "",
+      stamp2_survey1_time: sanitizeTime(rec.stamp2_survey1_time) || prev[7] || "",
+      survey1_answer: sanitizeText(rec.survey1_answer || "", MAX_SUM_LEN) || prev[8] || "",
+      stamp3_survey2_time: sanitizeTime(rec.stamp3_survey2_time) || prev[9] || "",
+      survey2_answer: sanitizeText(rec.survey2_answer || "", MAX_SUM_LEN) || prev[10] || "",
+      verifiedAt: "",
+      status: STATUS_LOGGED_OUT
+    });
+
+    sheet.getRange(existingRowIndex, 1).setNumberFormat("@");
+    sheet.getRange(existingRowIndex, 1, 1, RECORD_HEADERS.length).setValues([updatedRow]);
+
+    appendBackupLog("logout", incomingSerial, updatedRow[2], { row: updatedRow });
+    writeAudit("logout", incomingSerial, "ok", "");
+
+    return jsonOutput({ ok: true, action: "logout", serial: incomingSerial, row: existingRowIndex });
+  }
+
+  // 若離線註冊尚未寫入但有姓名，登出時仍記錄為「未完成(用戶已登出)」
+  if (rec.name && String(rec.name).trim()) {
+    var assignedSerial = getNextSequentialSerial(sheet);
+    var appendRowIndex = sheet.getLastRow() + 1;
+    var row = buildRecordRow({
+      serial: assignedSerial,
+      registeredAt: sanitizeTime(rec.registeredAt) || formatNow(),
+      name: sanitizeName(rec.name),
+      gender: sanitizeGender(rec.gender),
+      age: sanitizeAge(rec.age),
+      progress: sanitizeProgress(rec.progress) || "0/3",
+      stamp1_taichi_time: sanitizeTime(rec.stamp1_taichi_time) || "",
+      stamp2_survey1_time: sanitizeTime(rec.stamp2_survey1_time) || "",
+      survey1_answer: sanitizeText(rec.survey1_answer || "", MAX_SUM_LEN) || "",
+      stamp3_survey2_time: sanitizeTime(rec.stamp3_survey2_time) || "",
+      survey2_answer: sanitizeText(rec.survey2_answer || "", MAX_SUM_LEN) || "",
+      verifiedAt: "",
+      status: STATUS_LOGGED_OUT
+    });
+    sheet.getRange(appendRowIndex, 1).setNumberFormat("@");
+    sheet.getRange(appendRowIndex, 1, 1, RECORD_HEADERS.length).setValues([row]);
+    appendBackupLog("logout(append)", assignedSerial, row[2], { row: row });
+    writeAudit("logout(append)", assignedSerial, "ok", "");
+    return jsonOutput({ ok: true, action: "logout", serial: assignedSerial, row: appendRowIndex });
+  }
+
+  return jsonOutput({ ok: true, action: "logout", serial: incomingSerial, row: -1 });
+}
+
 function handleVerify(sheet, rec) {
   var incomingSerial   = normalizeSerial(rec.serial || rec.userId || "");
   var existingRowIndex = incomingSerial ? findRowBySerial(sheet, incomingSerial) : -1;
@@ -325,7 +405,7 @@ function handleVerify(sheet, rec) {
 
     // 首次認證時間鎖定，防止重複領獎覆蓋
     var verifiedAt = (prev[11] && prev[11].trim()) ? prev[11] : (sanitizeTime(rec.verifiedAt) || formatNow());
-    var note       = sanitizeNote(rec.note, prev[12] || "感謝參與本次活動！");
+    var statusText = resolveVerifyStatus(progress, rec);
 
     var updatedRow = buildRecordRow({
       serial: incomingSerial,
@@ -340,7 +420,7 @@ function handleVerify(sheet, rec) {
       stamp3_survey2_time: stamp3,
       survey2_answer: ans2,
       verifiedAt: verifiedAt,
-      note: note
+      status: statusText
     });
 
     sheet.getRange(existingRowIndex, 1).setNumberFormat("@");
@@ -355,20 +435,21 @@ function handleVerify(sheet, rec) {
   // 若先前離線註冊未寫入，於核銷時補建新列
   var assignedSerial = getNextSequentialSerial(sheet);
   var appendRowIndex = sheet.getLastRow() + 1;
+  var appendProgress = sanitizeProgress(rec.progress) || "";
   var fullRow = buildRecordRow({
     serial: assignedSerial,
     registeredAt: sanitizeTime(rec.registeredAt) || formatNow(),
     name: sanitizeName(rec.name || ""),
     gender: sanitizeGender(rec.gender),
     age: sanitizeAge(rec.age),
-    progress: sanitizeProgress(rec.progress) || "",
+    progress: appendProgress,
     stamp1_taichi_time: sanitizeTime(rec.stamp1_taichi_time) || "尚未蓋章",
     stamp2_survey1_time: sanitizeTime(rec.stamp2_survey1_time) || "尚未蓋章",
     survey1_answer: sanitizeText(rec.survey1_answer || "", MAX_SUM_LEN) || "-",
     stamp3_survey2_time: sanitizeTime(rec.stamp3_survey2_time) || "尚未蓋章",
     survey2_answer: sanitizeText(rec.survey2_answer || "", MAX_SUM_LEN) || "-",
     verifiedAt: sanitizeTime(rec.verifiedAt) || formatNow(),
-    note: sanitizeNote(rec.note, "感謝參與本次活動！")
+    status: resolveVerifyStatus(appendProgress, rec)
   });
 
   sheet.getRange(appendRowIndex, 1).setNumberFormat("@");
@@ -497,6 +578,16 @@ function getOrCreateRecordSheet() {
     sheet.appendRow(RECORD_HEADERS);
     styleHeaderRow(sheet, RECORD_HEADERS.length, "#0E505B");
     sheet.getRange("A:A").setNumberFormat("@");
+  } else {
+    // 自動無痛升級舊版標題（流水號 → 用戶編號、備註 → 狀態），避免既有試算表報錯
+    var hRange = sheet.getRange(1, 1, 1, RECORD_HEADERS.length);
+    var cur = hRange.getDisplayValues()[0];
+    var changed = false;
+    if (String(cur[0]).trim() === "流水號") { cur[0] = "用戶編號"; changed = true; }
+    if (String(cur[12]).trim() === "備註") { cur[12] = "狀態"; changed = true; }
+    if (changed) {
+      hRange.setValues([cur]);
+    }
   }
   return sheet;
 }
@@ -521,6 +612,13 @@ function getOrCreateDetailSheet() {
     sheet.appendRow(DETAIL_HEADERS);
     styleHeaderRow(sheet, DETAIL_HEADERS.length, "#1B7A6E");
     sheet.getRange("B:B").setNumberFormat("@");
+  } else {
+    var hRange = sheet.getRange(1, 1, 1, DETAIL_HEADERS.length);
+    var cur = hRange.getDisplayValues()[0];
+    if (String(cur[1]).trim() === "流水號") {
+      cur[1] = "用戶編號";
+      hRange.setValues([cur]);
+    }
   }
   return sheet;
 }
@@ -621,7 +719,7 @@ function buildRecordRow(o) {
     String(o.stamp3_survey2_time || ""),
     String(o.survey2_answer || ""),
     String(o.verifiedAt || ""),
-    String(o.note || "")
+    String(o.status !== undefined ? o.status : (o.note || ""))
   ];
 }
 

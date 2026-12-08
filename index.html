@@ -4058,7 +4058,7 @@
             "印花3(問卷二)時間",
             "問卷二回覆",
             "人員認證時間",
-            "備註"
+            "狀態"
           ],
           csvNote: "感謝參與本次活動！您的印花進度與各印花蓋印時間皆已完整記錄",
           editNameTitle: "修改用戶資料",
@@ -4245,7 +4245,7 @@
             "Stamp 3 (Survey 2) Time",
             "Survey 2 Answer",
             "Verified At",
-            "Note"
+            "Status"
           ],
           csvNote: "Thank you for participating in this event! Progress and timestamps recorded.",
           editNameTitle: "Edit Profile",
@@ -6668,6 +6668,8 @@
 
       function buildVerificationRecord() {
         const dict = t();
+        const completedAll = getPointCount() >= TOTAL_POINTS;
+        const statusText = completedAll ? "已完成" : "未完成但已取紀念品";
         return {
           userId: state.user.id,
           registeredAt: state.user.registeredAt || "",
@@ -6682,8 +6684,30 @@
           stamp3_survey2_time: state.stamps[2] || "",
           survey2_answer: state.surveyAnswers.survey2 || "",
           verifiedAt: state.verifiedAt,
-          note: (state.staffNote && state.staffNote.trim()) ? state.staffNote.trim() : dict.csvNote
+          status: statusText,
+          note: (state.staffNote && state.staffNote.trim()) ? state.staffNote.trim() : ""
         };
+      }
+
+      async function syncLogoutToGoogleSheets(logoutRecord) {
+        if (!hasBackendApi()) return;
+        let synced = false;
+        try {
+          const res = await fetch(API_SYNC_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "logout", record: logoutRecord })
+          });
+          const data = await res.json().catch(() => null);
+          if (res.ok && data && data.ok) {
+            synced = true;
+          }
+        } catch (_) {
+          // 離線時自動排入背景補傳佇列
+        }
+        if (!synced) {
+          enqueuePendingSync("logout", logoutRecord);
+        }
       }
 
       staffNoteInput.addEventListener("input", () => {
@@ -6763,7 +6787,7 @@
           rec.stamp3_survey2_time || dict.notStamped,
           rec.survey2_answer || "-",
           rec.verifiedAt || formatDateTime(new Date()),
-          rec.note
+          rec.status || (getPointCount() >= TOTAL_POINTS ? "已完成" : "未完成但已取紀念品")
         ];
 
         const csvContent =
@@ -7044,6 +7068,23 @@
       confirmLogoutBtn.addEventListener("click", () => {
         vibrate([18, 30, 18]);
         const dict = t();
+        // 若尚未經過人員核銷即登出，背景回報 Google Sheets 狀態為「未完成(用戶已登出)」
+        if (state.registered && !state.verifiedAt) {
+          syncLogoutToGoogleSheets({
+            userId: state.user.id,
+            registeredAt: state.user.registeredAt || "",
+            name: state.user.name,
+            gender: getGenderDisplay(state.user.gender),
+            age: state.user.age || "",
+            progress: `${getPointCount()}/${TOTAL_POINTS}`,
+            stamp1_taichi_time: state.stamps[0] || "",
+            stamp2_survey1_time: state.stamps[1] || "",
+            survey1_answer: state.surveyAnswers.survey1 || "",
+            stamp3_survey2_time: state.stamps[2] || "",
+            survey2_answer: state.surveyAnswers.survey2 || "",
+            status: "未完成(用戶已登出)"
+          });
+        }
         const currentLang = state.lang;
         const currentFont = state.fontSize;
         state = createFreshState(currentLang, currentFont);

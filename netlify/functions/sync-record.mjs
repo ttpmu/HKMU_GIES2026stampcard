@@ -70,8 +70,8 @@ export default async (req) => {
 
   const action = String(body.action || "verify").trim().toLowerCase();
 
-  // 僅工作人員核銷需要驗證 PIN；註冊與送出問卷無需工作人員 PIN
-  if (action !== "register" && action !== "submit_survey") {
+  // 僅工作人員核銷需要驗證 PIN；註冊、送出問卷與登出紀錄無需工作人員 PIN
+  if (action !== "register" && action !== "submit_survey" && action !== "logout") {
     const expectedPin = Netlify.env.get("STAFF_PIN") || "1234";
     if (String(body.staffPin || "") !== expectedPin) {
       return Response.json(
@@ -136,6 +136,25 @@ export default async (req) => {
         answers: Array.isArray(record.answers) ? record.answers.slice(0, 50) : []
       }
     };
+  } else if (action === "logout") {
+    forwardPayload = {
+      secret: syncSecret,
+      action: "logout",
+      record: {
+        userId: String(record.userId || record.serial || "").slice(0, 32),
+        registeredAt: String(record.registeredAt || "").slice(0, 32),
+        name: String(record.name || "").slice(0, 64),
+        gender: String(record.gender || "").slice(0, 32),
+        age: String(record.age || "").slice(0, 16),
+        progress: String(record.progress || "").slice(0, 16),
+        stamp1_taichi_time: String(record.stamp1_taichi_time || "").slice(0, 32),
+        stamp2_survey1_time: String(record.stamp2_survey1_time || "").slice(0, 32),
+        survey1_answer: String(record.survey1_answer || "").slice(0, 1000),
+        stamp3_survey2_time: String(record.stamp3_survey2_time || "").slice(0, 32),
+        survey2_answer: String(record.survey2_answer || "").slice(0, 1000),
+        status: "未完成(用戶已登出)"
+      }
+    };
   } else {
     forwardPayload = {
       secret: syncSecret,
@@ -153,7 +172,8 @@ export default async (req) => {
         stamp3_survey2_time: String(record.stamp3_survey2_time || "").slice(0, 32),
         survey2_answer: String(record.survey2_answer || "").slice(0, 1000),
         verifiedAt: String(record.verifiedAt || new Date().toISOString()).slice(0, 32),
-        note: String(record.note || "感謝參與本次活動！").slice(0, 200)
+        status: String(record.status || "").slice(0, 64),
+        note: String(record.note || "").slice(0, 200)
       }
     };
   }

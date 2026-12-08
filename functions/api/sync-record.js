@@ -11,7 +11,7 @@
  */
 
 const MAX_BODY_BYTES = 32768;
-const ALLOWED_POST_ACTIONS = new Set(["register", "submit_survey", "verify"]);
+const ALLOWED_POST_ACTIONS = new Set(["register", "submit_survey", "verify", "logout"]);
 
 const SECURITY_HEADERS = {
   "Cache-Control": "no-store",
@@ -211,6 +211,25 @@ export async function onRequestPost(context) {
         answers
       }
     };
+  } else if (action === "logout") {
+    forwardPayload = {
+      secret: syncSecret,
+      action: "logout",
+      record: {
+        userId: String(record.userId || record.serial || "").slice(0, 32),
+        registeredAt: String(record.registeredAt || "").slice(0, 32),
+        name: String(record.name || "").slice(0, 50),
+        gender: String(record.gender || "").slice(0, 32),
+        age: String(record.age || "").slice(0, 16),
+        progress: String(record.progress || "").slice(0, 16),
+        stamp1_taichi_time: String(record.stamp1_taichi_time || "").slice(0, 32),
+        stamp2_survey1_time: String(record.stamp2_survey1_time || "").slice(0, 32),
+        survey1_answer: String(record.survey1_answer || "").slice(0, 1000),
+        stamp3_survey2_time: String(record.stamp3_survey2_time || "").slice(0, 32),
+        survey2_answer: String(record.survey2_answer || "").slice(0, 1000),
+        status: "未完成(用戶已登出)"
+      }
+    };
   } else {
     forwardPayload = {
       secret: syncSecret,
@@ -228,7 +247,8 @@ export async function onRequestPost(context) {
         stamp3_survey2_time: String(record.stamp3_survey2_time || "").slice(0, 32),
         survey2_answer: String(record.survey2_answer || "").slice(0, 1000),
         verifiedAt: String(record.verifiedAt || "").slice(0, 32),
-        note: String(record.note || "感謝參與本次活動！").slice(0, 200)
+        status: String(record.status || "").slice(0, 64),
+        note: String(record.note || "").slice(0, 200)
       }
     };
   }
