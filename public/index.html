@@ -685,6 +685,34 @@
       font-weight: 900;
     }
 
+    .field-check-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #27B889, #45D1A2);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(39, 184, 137, 0.32);
+      opacity: 0;
+      transform: scale(0.45);
+      pointer-events: none;
+      flex-shrink: 0;
+      transition: opacity 0.22s ease, transform 0.34s var(--spring);
+    }
+
+    .field-check-badge svg {
+      width: 14px;
+      height: 14px;
+      display: block;
+    }
+
+    .field-check-badge.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
     .opt-tag {
       font-size: 11px;
       font-weight: 700;
@@ -716,6 +744,17 @@
       border-color: #2BA5D2;
       background: #FFFFFF;
       box-shadow: 0 0 0 4px rgba(43, 165, 210, 0.14);
+    }
+
+    .text-input.input-valid {
+      border-color: #42C79B;
+      background: #F6FDFB;
+    }
+
+    .text-input.input-valid:focus {
+      border-color: #27B889;
+      background: #FFFFFF;
+      box-shadow: 0 0 0 4px rgba(39, 184, 137, 0.15);
     }
 
     .text-input.input-error {
@@ -3002,7 +3041,7 @@
     </defs>
   </svg>
 
-  <main class="app-shell" aria-label="樂齡科技博覽展覽活動2026 手機電子印花卡">
+  <main class="app-shell" aria-label="樂齡科技博覽活動2026 手機電子印花卡">
 
     <!-- Sticky White Institutional Logo Header (Pinned at Top Across All Views) -->
     <div class="top-brand-bar">
@@ -3031,12 +3070,13 @@
         <div class="header-top">
           <div class="brand-group">
             <img src="./assets/bird.png" alt="" class="deco-bird-header" />
-            <h1 class="brand-title" data-brand-title>樂齡科技博覽展覽活動2026</h1>
+            <h1 class="brand-title" data-brand-title>樂齡科技博覽活動2026</h1>
           </div>
         </div>
 
         <div class="welcome-hero">
-          <h2 class="welcome-hero-title" id="welcomeTitle">歡迎參加電子印花活動！</h2>
+          <h2 class="welcome-hero-title" id="welcomeTitle">歡迎參加活動！</h2>
+          <p class="welcome-hero-sub" id="welcomeSub">請先填寫必需資料</p>
         </div>
       </header>
 
@@ -3051,6 +3091,9 @@
                 <span id="nameLabelText">您的名稱</span>
                 <span class="req-star">*</span>
               </label>
+              <span class="field-check-badge" id="nameCheckBadge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </span>
             </div>
             <input
               type="text"
@@ -3069,6 +3112,9 @@
               <span class="field-label">
                 <span id="genderLabelText">您的性別</span>
                 <span class="req-star">*</span>
+              </span>
+              <span class="field-check-badge" id="genderCheckBadge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
               </span>
             </div>
 
@@ -3119,6 +3165,9 @@
                 <span id="ageLabelText">年齡 / 出生年份</span>
                 <span class="req-star">*</span>
               </label>
+              <span class="field-check-badge" id="ageCheckBadge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </span>
             </div>
             <input
               type="text"
@@ -3166,7 +3215,7 @@
         <div class="header-top">
           <div class="brand-group">
             <img src="./assets/bird.png" alt="" class="deco-bird-header" />
-            <h1 class="brand-title" data-brand-title>樂齡科技博覽展覽活動2026</h1>
+            <h1 class="brand-title" data-brand-title>樂齡科技博覽活動2026</h1>
           </div>
         </div>
 
@@ -3799,9 +3848,9 @@
       const I18N = {
         zh: {
           pageTitle: "ERC_gies2026",
-          brandTitle: "樂齡科技博覽展覽活動2026",
-          welcomeTitle: "歡迎參加電子印花活動！",
-          welcomeSub: "請先提供您的名稱與性別（年齡選填），系統將自動建立專屬內部編號並開啟您的印花卡。",
+          brandTitle: "樂齡科技博覽活動2026",
+          welcomeTitle: "歡迎參加活動！",
+          welcomeSub: "請先填寫必需資料",
           nameLabel: "您的名稱",
           namePlaceholder: "請輸入中文或英文名稱",
           nameError: "請先輸入您的名稱",
@@ -3986,8 +4035,8 @@
         en: {
           pageTitle: "ERC_gies2026",
           brandTitle: "GIES 2026 · Gerontech Expo",
-          welcomeTitle: "Welcome to GIES 2026!",
-          welcomeSub: "Please enter your name and gender (age is optional) to generate your internal participant ID and stamp card.",
+          welcomeTitle: "Welcome to the Event!",
+          welcomeSub: "Please fill in the required information first",
           nameLabel: "Your Name",
           namePlaceholder: "Enter Chinese or English name",
           nameError: "Please enter your name",
@@ -4372,13 +4421,16 @@
       const welcomeSubEl = document.getElementById("welcomeSub");
       const registrationForm = document.getElementById("registrationForm");
       const nameLabelText = document.getElementById("nameLabelText");
+      const nameCheckBadge = document.getElementById("nameCheckBadge");
       const userNameInput = document.getElementById("userNameInput");
       const nameErrorMsg = document.getElementById("nameErrorMsg");
       const genderLabelText = document.getElementById("genderLabelText");
+      const genderCheckBadge = document.getElementById("genderCheckBadge");
       const genderOptionsWrap = document.getElementById("genderOptions");
       const genderOptionBtns = document.querySelectorAll(".gender-option");
       const genderErrorMsg = document.getElementById("genderErrorMsg");
       const ageLabelText = document.getElementById("ageLabelText");
+      const ageCheckBadge = document.getElementById("ageCheckBadge");
       const userAgeInput = document.getElementById("userAgeInput");
       const ageCalcBadge = document.getElementById("ageCalcBadge");
       const ageErrorMsg = document.getElementById("ageErrorMsg");
@@ -5497,6 +5549,7 @@
         cancelLogoutBtn.textContent = dict.logoutCancelBtn;
         confirmLogoutBtn.textContent = dict.logoutConfirmBtn;
         updateAgeInputFeedback(userAgeInput, ageCalcBadge, ageErrorMsg);
+        updateOnboardingFieldChecks();
         if (editNameModal.classList.contains("open")) {
           updateAgeInputFeedback(editAgeInput, editAgeCalcBadge, editAgeErrorMsg);
         }
@@ -5595,6 +5648,19 @@
       }
 
       // ================= ONBOARDING INTERACTIONS =================
+      function updateOnboardingFieldChecks() {
+        const nameValid = validateParticipantName(userNameInput.value).valid;
+        const genderValid = Boolean(selectedGenderDraft);
+        const ageValid = parseAgeOrBirthYear(userAgeInput.value).valid;
+
+        if (nameCheckBadge) nameCheckBadge.classList.toggle("visible", nameValid);
+        if (genderCheckBadge) genderCheckBadge.classList.toggle("visible", genderValid);
+        if (ageCheckBadge) ageCheckBadge.classList.toggle("visible", ageValid);
+
+        userNameInput.classList.toggle("input-valid", nameValid);
+        userAgeInput.classList.toggle("input-valid", ageValid);
+      }
+
       genderOptionBtns.forEach((btn) => {
         btn.addEventListener("click", () => {
           selectedGenderDraft = btn.dataset.gender;
@@ -5612,11 +5678,11 @@
           void btn.offsetWidth;
           btn.classList.add("just-circled");
           setTimeout(() => btn.classList.remove("just-circled"), 680);
+          updateOnboardingFieldChecks();
         });
       });
 
-      userNameInput.addEventListener("input", (e) => {
-        if (e.isComposing) return;
+      function handleOnboardingNameValidation() {
         const check = validateParticipantName(userNameInput.value);
         if (!userNameInput.value.trim() || check.valid) {
           userNameInput.classList.remove("input-error");
@@ -5626,10 +5692,21 @@
           nameErrorMsg.textContent = t().nameFormatError;
           nameErrorMsg.classList.add("visible");
         }
+        updateOnboardingFieldChecks();
+      }
+
+      userNameInput.addEventListener("input", (e) => {
+        if (e.isComposing) return;
+        handleOnboardingNameValidation();
+      });
+
+      userNameInput.addEventListener("compositionend", () => {
+        handleOnboardingNameValidation();
       });
 
       userAgeInput.addEventListener("input", () => {
         updateAgeInputFeedback(userAgeInput, ageCalcBadge, ageErrorMsg);
+        updateOnboardingFieldChecks();
       });
 
       registrationForm.addEventListener("submit", (e) => {
