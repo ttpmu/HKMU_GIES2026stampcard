@@ -2121,8 +2121,19 @@
 
     .scale-row {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(var(--scale-cols, 5), 1fr);
       gap: 8px;
+    }
+
+    .scale-row.scale-compact {
+      gap: 5px;
+    }
+
+    .scale-row.scale-compact .scale-btn {
+      min-height: 44px;
+      font-size: 15.5px;
+      border-radius: 12px;
+      padding: 0 2px;
     }
 
     .scale-btn {
@@ -5796,6 +5807,104 @@
         }
       }
 
+      function parseScaleRangeToken(token) {
+        const str = String(token || "").trim();
+        const m = str.match(/^(\d{1,2})\s*[-–—~～至到]\s*(\d{1,2})$/);
+        if (!m) return null;
+        const min = parseInt(m[1], 10);
+        const max = parseInt(m[2], 10);
+        if (isNaN(min) || isNaN(max) || max <= min || (max - min) > 20) return null;
+        return { min, max };
+      }
+
+      function parseScaleNumericList(opts) {
+        if (!Array.isArray(opts) || opts.length < 2 || opts.length > 21) return null;
+        const nums = [];
+        for (let i = 0; i < opts.length; i++) {
+          const s = String(opts[i] || "").trim();
+          if (!/^\d{1,2}$/.test(s)) return null;
+          nums.push(parseInt(s, 10));
+        }
+        return nums;
+      }
+
+      function parseScaleConfig(q, isEn) {
+        const zhOpts = Array.isArray(q.optionsZh) ? q.optionsZh : [];
+        const enOpts = Array.isArray(q.optionsEn) ? q.optionsEn : [];
+        const activeOpts = isEn
+          ? (enOpts.length ? enOpts : zhOpts)
+          : (zhOpts.length ? zhOpts : enOpts);
+        const otherOpts = isEn ? zhOpts : enOpts;
+
+        let min = 1;
+        let max = 5;
+        let values = null;
+        let labels = activeOpts.slice();
+
+        // 1. Range from explicit GAS scaleMin / scaleMax (e.g. Column C: 量表1-10)
+        if (
+          typeof q.scaleMin === "number" &&
+          typeof q.scaleMax === "number" &&
+          !isNaN(q.scaleMin) &&
+          !isNaN(q.scaleMax) &&
+          q.scaleMax > q.scaleMin &&
+          (q.scaleMax - q.scaleMin) <= 20
+        ) {
+          min = q.scaleMin;
+          max = q.scaleMax;
+        }
+
+        // 2. Range token at start of options (e.g. "1-10|非常不滿意|非常滿意" or "0-10|完全不會|極有可能")
+        const activeRange = activeOpts.length ? parseScaleRangeToken(activeOpts[0]) : null;
+        const otherRange = otherOpts.length ? parseScaleRangeToken(otherOpts[0]) : null;
+        if (activeRange) {
+          min = activeRange.min;
+          max = activeRange.max;
+          labels = activeOpts.slice(1);
+        } else if (otherRange) {
+          min = otherRange.min;
+          max = otherRange.max;
+          // If active language only provided labels (e.g. "Low|High"), keep them intact
+        } else {
+          // 3. Explicit numeric list (e.g. "1|2|3|4|5|6|7|8|9|10")
+          const numList = parseScaleNumericList(activeOpts) || parseScaleNumericList(otherOpts);
+          if (numList) {
+            values = numList;
+            min = numList[0];
+            max = numList[numList.length - 1];
+            labels = [];
+          }
+        }
+
+        if (!values) {
+          values = [];
+          for (let n = min; n <= max; n++) {
+            values.push(n);
+          }
+        }
+
+        const count = values.length;
+        let cols = 5;
+        if (count <= 7) cols = count;
+        else if (count === 8) cols = 4;
+        else if (count <= 10) cols = 5;
+        else if (count <= 12) cols = 6;
+        else cols = 5;
+
+        const lowLabel = labels[0] || (isEn ? "Strongly Disagree" : "非常不同意");
+        const highLabel = labels[1] || (isEn ? "Strongly Agree" : "非常同意");
+
+        return {
+          min,
+          max,
+          values,
+          cols,
+          compact: cols >= 6,
+          lowLabel,
+          highLabel
+        };
+      }
+
       function renderActivityModal(index) {
         const dict = t();
         const act = dict.activities[index];
@@ -5871,20 +5980,22 @@
 
               let controlHtml = "";
               if (q.type === "scale") {
-                const lowLabel = qOpts[0] || (isEn ? "Strongly Disagree" : "非常不同意");
-                const highLabel = qOpts[1] || (isEn ? "Strongly Agree" : "非常同意");
-                const currentVal = surveyDraftAnswers[qKey] || "";
-                const btns = [1, 2, 3, 4, 5]
+                const scaleCfg = parseScaleConfig(q, isEn);
+                const currentVal = surveyDraftAnswers[qKey] !== undefined && surveyDraftAnswers[qKey] !== null
+                  ? String(surveyDraftAnswers[qKey])
+                  : "";
+                const btns = scaleCfg.values
                   .map((n) => {
-                    const sel = String(currentVal) === String(n) ? " selected" : "";
+                    const sel = currentVal === String(n) ? " selected" : "";
                     return `<button type="button" class="scale-btn${sel}" data-qkey="${qKey}" data-qtype="scale" data-val="${n}">${n}</button>`;
                   })
                   .join("");
+                const rowClass = scaleCfg.compact ? "scale-row scale-compact" : "scale-row";
                 controlHtml = `
-                  <div class="scale-row">${btns}</div>
+                  <div class="${rowClass}" style="--scale-cols:${scaleCfg.cols};">${btns}</div>
                   <div class="scale-anchors">
-                    <span>1 ${escapeHtml(lowLabel)}</span>
-                    <span>5 ${escapeHtml(highLabel)}</span>
+                    <span>${scaleCfg.min} ${escapeHtml(scaleCfg.lowLabel)}</span>
+                    <span>${scaleCfg.max} ${escapeHtml(scaleCfg.highLabel)}</span>
                   </div>
                 `;
               } else if (q.type === "text") {
@@ -6098,7 +6209,11 @@
           if (q.type === "multi") {
             formatted = Array.isArray(rawVal) ? rawVal.join("、") : "";
           } else if (q.type === "scale") {
-            formatted = rawVal ? (isEn ? `${rawVal}/5` : `${rawVal}分`) : "";
+            const scaleCfg = parseScaleConfig(q, isEn);
+            const hasScaleVal = rawVal !== undefined && rawVal !== null && String(rawVal).trim() !== "";
+            formatted = hasScaleVal
+              ? (isEn ? `${rawVal}/${scaleCfg.max}` : `${rawVal}/${scaleCfg.max}分`)
+              : "";
           } else {
             formatted = String(rawVal || "").trim();
           }

@@ -401,6 +401,7 @@ function readQuestionsFromSheet(sheet) {
     if (isNaN(qNo)) qNo = result[station].length + 1;
 
     var typeKey = normalizeQuestionType(r[2]);
+    var scaleRange = typeKey === "scale" ? parseScaleRangeFromType(r[2]) : null;
     var reqRaw = String(r[3] || "是").trim().toLowerCase();
     var required = !(reqRaw === "否" || reqRaw === "no" || reqRaw === "false" || reqRaw === "0" || reqRaw === "選填");
 
@@ -408,7 +409,7 @@ function readQuestionsFromSheet(sheet) {
     var optsEn = splitOptions(r[7]);
     if (optsEn.length === 0) optsEn = optsZh;
 
-    result[station].push({
+    var qObj = {
       qNo: qNo,
       type: typeKey,
       required: required,
@@ -416,7 +417,12 @@ function readQuestionsFromSheet(sheet) {
       optionsZh: optsZh,
       questionEn: qEn,
       optionsEn: optsEn
-    });
+    };
+    if (scaleRange) {
+      qObj.scaleMin = scaleRange.min;
+      qObj.scaleMax = scaleRange.max;
+    }
+    result[station].push(qObj);
   }
 
   result.survey1.sort(function (a, b) { return a.qNo - b.qNo; });
@@ -441,6 +447,16 @@ function normalizeQuestionType(raw) {
   if (s === "scale" || s === "likert" || s.indexOf("量表") !== -1 || s.indexOf("評分") !== -1) return "scale";
   if (s === "text" || s === "open" || s.indexOf("簡答") !== -1 || s.indexOf("文字") !== -1 || s.indexOf("填空") !== -1) return "text";
   return "single";
+}
+
+function parseScaleRangeFromType(raw) {
+  var s = String(raw || "").trim();
+  var m = s.match(/(\d{1,2})\s*[-–—~～至到]\s*(\d{1,2})/);
+  if (!m) return null;
+  var min = parseInt(m[1], 10);
+  var max = parseInt(m[2], 10);
+  if (isNaN(min) || isNaN(max) || max <= min || (max - min) > 20) return null;
+  return { min: min, max: max };
 }
 
 function splitOptions(raw) {
