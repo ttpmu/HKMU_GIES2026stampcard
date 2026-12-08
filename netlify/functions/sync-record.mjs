@@ -96,8 +96,8 @@ export default async (req) => {
   if (action === "register" && !record.name) {
     return Response.json({ ok: false, error: "Missing required field (name)" }, { status: 400 });
   }
-  if (action === "verify" && (!record.name || !record.userId)) {
-    return Response.json({ ok: false, error: "Missing required fields" }, { status: 400 });
+  if (action === "verify" && !record.name) {
+    return Response.json({ ok: false, error: "Missing required field (name)" }, { status: 400 });
   }
 
   const syncSecret = Netlify.env.get("SYNC_SECRET") || "";

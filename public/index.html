@@ -6313,7 +6313,7 @@
         writePendingSyncQueue(queue);
       }
 
-      function setDoneSyncUI(mode, customText) {
+      function setDoneSyncUI(mode, customText, customHint) {
         const dict = t();
         if (!backendSyncStatusEl || !backendSyncTextEl) return;
         backendSyncStatusEl.classList.remove("is-sending", "is-success", "is-offline");
@@ -6330,6 +6330,9 @@
           lastVerifySyncFailed = true;
           backendSyncStatusEl.classList.add("is-offline");
           backendSyncTextEl.textContent = customText || dict.syncFallback;
+          if (offlineFallbackHintEl) {
+            offlineFallbackHintEl.textContent = customHint || dict.offlineFallbackHint;
+          }
           if (offlineFallbackBox) offlineFallbackBox.classList.remove("hidden");
         }
       }
@@ -6505,7 +6508,7 @@
         }
 
         setDoneSyncUI("sending");
-        try {
+        const attemptOnce = async () => {
           const res = await fetch(API_SYNC_ENDPOINT, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -6516,22 +6519,51 @@
             })
           });
           const data = await res.json().catch(() => ({}));
-
           if (!res.ok || data.ok === false) {
-            throw new Error(data.error || "Sync failed");
+            throw new Error(data.error || `HTTP ${res.status}`);
           }
-          if (data.serial && state.registered) {
-            state.user.id = String(data.serial).padStart(3, "0");
-            saveState();
-            if (page2UserSerialEl) page2UserSerialEl.textContent = state.user.id;
+          return data;
+        };
+
+        let lastErr = null;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const data = await attemptOnce();
+            if (data.serial && state.registered) {
+              const serialStr = String(data.serial).padStart(3, "0");
+              state.user.id = serialStr;
+              saveState();
+              if (page2UserSerialEl) page2UserSerialEl.textContent = serialStr;
+              renderVerifyModalTexts();
+            }
+            // Remove any matching queued verify entry for this participant
+            const q = readPendingSyncQueue().filter(
+              (item) => !(item && item.action === "verify" && item.record?.verifiedAt === record.verifiedAt)
+            );
+            writePendingSyncQueue(q);
+            setDoneSyncUI("success");
+            return true;
+          } catch (err) {
+            lastErr = err;
+            if (attempt === 0 && navigator.onLine !== false) {
+              await new Promise((r) => setTimeout(r, 1200));
+            }
           }
-          setDoneSyncUI("success");
-          return true;
-        } catch (_) {
-          enqueuePendingSync("verify", record);
-          setDoneSyncUI("offline");
-          return false;
         }
+
+        enqueuePendingSync("verify", record);
+        const errMsg = lastErr && lastErr.message ? lastErr.message : "";
+        const isOnline = typeof navigator === "undefined" || navigator.onLine !== false;
+        if (isOnline && errMsg) {
+          const pillMsg = state.lang === "en" ? "Cloud sync not completed" : "雲端同步失敗 · 未上傳";
+          const hintMsg = state.lang === "en"
+            ? `Upload failed (${errMsg}). Record is saved locally — tap Retry or download CSV backup.`
+            : `雲端上傳失敗（${errMsg}），資料已安全暫存於本機；請點擊重新上傳，或由工作人員下載 CSV 備份。`;
+          setDoneSyncUI("offline", pillMsg, hintMsg);
+        } else {
+          setDoneSyncUI("offline");
+        }
+        return false;
       }
 
       // 防範 Excel / Sheets 公式注入（Formula Injection）
@@ -6618,17 +6650,12 @@
           vibrate(14);
           const dict = t();
           setDoneSyncUI("sending");
-          const flushed = await flushPendingSyncQueue();
-          if (flushed) {
-            setDoneSyncUI("success");
+          const ok = await syncRecordToBackendCsvDrive(buildVerificationRecord());
+          if (ok) {
+            flushPendingSyncQueue();
             showToast(dict.retrySyncSuccessToast);
           } else {
-            const ok = await syncRecordToBackendCsvDrive(buildVerificationRecord());
-            if (ok) {
-              showToast(dict.retrySyncSuccessToast);
-            } else {
-              showToast(dict.retrySyncFailToast);
-            }
+            showToast(dict.retrySyncFailToast);
           }
         });
       }

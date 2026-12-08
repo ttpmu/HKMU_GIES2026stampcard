@@ -165,8 +165,8 @@ export async function onRequestPost(context) {
   if (action === "register" && !String(record.name || "").trim()) {
     return jsonResponse({ ok: false, error: "Missing required field (name)" }, 400);
   }
-  if (action === "verify" && (!String(record.name || "").trim() || !String(record.userId || "").trim())) {
-    return jsonResponse({ ok: false, error: "Missing required fields" }, 400);
+  if (action === "verify" && !String(record.name || "").trim()) {
+    return jsonResponse({ ok: false, error: "Missing required field (name)" }, 400);
   }
 
   let forwardPayload;
