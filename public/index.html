@@ -369,7 +369,7 @@
       z-index: 2;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       gap: 8px;
       margin-bottom: 10px;
     }
@@ -3339,16 +3339,16 @@
                 <span class="mascot-particles" id="mascotParticles" aria-hidden="true"></span>
                 <span class="mascot-svg-wrap" id="mascotSvgMount"></span>
               </button>
-              <div class="mascot-bubble" id="mascotBubble">點擊上方印花開始挑戰吧！</div>
+              <div class="mascot-bubble" id="mascotBubble">點選上方印花開始儲印仔啦！</div>
             </div>
           </div>
         </section>
 
         <!-- Activity Rules Area (Title placed cleanly ABOVE the white card) -->
-        <section class="section-block" aria-label="活動說明">
+        <section class="section-block" aria-label="攤位印花及換領詳情">
           <div class="section-outside-header">
             <h2 class="section-outside-title">
-              <span id="rulesTitleMain">活動對應說明</span>
+              <span id="rulesTitleMain">攤位印花及換領詳情</span>
               <span class="rules-title-tag" id="rulesTitleSub"></span>
             </h2>
           </div>
@@ -3942,12 +3942,12 @@
           selectChoiceToast: "請先點選一個選項再送出",
           stampAriaDone: (name) => `${name}已完成蓋印`,
           stampAriaWait: (name) => `${name}等待蓋印，點擊前往參與`,
-          rulesTitleMain: "活動對應說明",
+          rulesTitleMain: "攤位印花及換領詳情",
           rulesTitleSub: "",
           rules: [
-            "「太極」、「太極電玩調查」與「問卷二」三個活動印花，均須於完成後交由現場工作人員輸入內部密碼蓋印。",
-            "每次蓋印系統皆會自動記錄精確時間，並綁定您的專屬用戶編號作活動統計。",
-            "集齊後請出示畫面交由現場人員輸入密碼核算，完成後即可領取活動贈品。"
+            "完成「太極」、「太極電子遊戲調查」及「問卷二」三個指定項目後，請向現場工作人員出示此頁面，由職員輸入密碼蓋印。",
+            "每次蓋印時，系統均會自動記錄時間，並綁定閣下的專屬參加者編號作活動統計。",
+            "儲齊三個印花後，請向攤位職員出示此畫面輸入密碼確認，即可領取精美禮品乙份。"
           ],
           ctaMain: "人員核算頁",
           ctaSub: "STAFF VERIFICATION",
@@ -4051,10 +4051,10 @@
           loggedOutToast: "已登出並清除所有資料",
           taichiAnimTitle: "太極核對完成 ✨",
           taichiAnimSub: "身心和諧 · 太極印花已為您蓋上",
-          mascotIdle: "點擊上方印花開始挑戰吧！",
-          mascotCheer: "太棒了！又完成一項！",
-          mascotGift: "恭喜集滿 3 點！快去服務台領取禮物吧！",
-          mascotRedeemed: "已完成核銷領獎！感謝參與本次活動！"
+          mascotIdle: "點選上方印花開始儲印仔啦！",
+          mascotCheer: "好叻呀！又儲多一個印花！",
+          mascotGift: "儲齊 3 個印花喇！快啲去攤位換領紀念品啦！",
+          mascotRedeemed: "已領紀念品，多謝支持！"
         },
         en: {
           pageTitle: "ERC_gies2026",
@@ -4124,12 +4124,12 @@
           selectChoiceToast: "Please select an option first",
           stampAriaDone: (name) => `${name} collected`,
           stampAriaWait: (name) => `${name} waiting, tap to participate`,
-          rulesTitleMain: "Activity Guide",
-          rulesTitleSub: "Info",
+          rulesTitleMain: "Stamp & Redemption Details",
+          rulesTitleSub: "",
           rules: [
-            "All 3 stamps (Tai Chi, Tai Chi Game Survey, and Survey 2) are stamped by event staff using the 4-digit internal PIN upon completion.",
-            "Each stamp automatically records its exact timestamp under your User ID for event analytics.",
-            "Show this screen to event staff for PIN verification to redeem your event gift."
+            "After completing \"Tai Chi\", \"Tai Chi Game Survey\", and \"Survey 2\", please show this page to our booth staff to enter the PIN and stamp your card.",
+            "Each stamp automatically records the timestamp under your participant ID for event statistics.",
+            "Once all 3 stamps are collected, show this screen to our staff for PIN confirmation to redeem a souvenir."
           ],
           ctaMain: "Staff Verification",
           ctaSub: "STAFF ACCESS ONLY",
@@ -5072,7 +5072,7 @@
         let stateClass = "state-idle";
         let bubbleText = dict.mascotIdle;
 
-        if (count >= TOTAL_POINTS) {
+        if (state.verifiedAt || count >= TOTAL_POINTS) {
           pose = "gift";
           stateClass = "state-gift";
           bubbleText = state.verifiedAt ? dict.mascotRedeemed : dict.mascotGift;
