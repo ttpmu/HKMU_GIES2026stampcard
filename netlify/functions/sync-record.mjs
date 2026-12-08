@@ -20,8 +20,13 @@ export default async (req) => {
     try {
       const reqUrl = new URL(req.url);
       const action = reqUrl.searchParams.get("action") || "questions";
-      const upstreamUrl = `${webhookUrl}?action=${encodeURIComponent(action)}`;
-      const upstreamRes = await fetch(upstreamUrl, { method: "GET", redirect: "follow" });
+      const syncSecret = Netlify.env.get("SYNC_SECRET") || "";
+      const upstream = new URL(webhookUrl);
+      upstream.searchParams.set("action", action);
+      if (syncSecret) {
+        upstream.searchParams.set("secret", syncSecret);
+      }
+      const upstreamRes = await fetch(upstream.toString(), { method: "GET", redirect: "follow" });
       const rawText = await upstreamRes.text();
       let parsed;
       try {

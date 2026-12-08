@@ -1,18 +1,27 @@
-/**
- * 樂齡科技博覽 2026 電子印花卡 — Google Sheets 動態問卷管理 + 順排流水號後端（Google Apps Script）
- *
- * 自動管理 3 個工作表分頁：
- * 1. 「參加者紀錄」：按註冊時間順排 3 位數流水號（001, 002, 003...），每位參加者固定同一列。
- * 2. 「問卷題目」：工作人員直接在此分頁新增／修改／貼上題目（支援 單選、多選、量表、簡答），
- *                  改完免改程式碼、免重部署，手機重整網頁自動載入最新問卷！
- * 3. 「問卷回覆明細」：逐題記錄每位參加者（依流水號）的每一題答案，方便直接匯入 Excel 樞紐分析或 SPSS。
- */
+// ============================================================
+// ERC_gies2026 Backend (Hardened & Full-Feature Edition)
+//
+// 安全與功能說明：
+// 1. 強制驗證指令碼屬性 SYNC_SECRET（PropertiesService），使用常數時間比對，密鑰不寫死在程式碼中。
+// 2. 防範試算表公式注入（Formula Injection）、控制字元與超長欄位。
+// 3. 核銷防篡改：已記錄之姓名／性別／年齡與首次人員認證時間不可被覆蓋。
+// 4. 自動管理 4 個工作表分頁：
+//    - 「參加者紀錄」：順排 3 位數流水號（001, 002...），每位參加者固定同一列。
+//    - 「問卷題目」：支援 單選／多選／量表（含 1-10、0-10 自訂範圍）／簡答，免重部署即時生效。
+//    - 「問卷回覆明細」：逐題記錄答案，方便匯入 Excel / SPSS。
+//    - 「_audit」：自動寫入稽核與錯誤紀錄。
+//
+// 設定步驟：
+// Apps Script 編輯器左側「專案設定（齒輪）」→「指令碼屬性」→ 新增屬性：
+//   屬性名稱：SYNC_SECRET
+//   屬性值：  (貼上與 Cloudflare Pages 環境變數完全相同的密鑰)
+// ============================================================
 
-var SHEET_RECORDS = "參加者紀錄";
+var SHEET_RECORDS   = "參加者紀錄";
 var SHEET_QUESTIONS = "問卷題目";
-var SHEET_DETAILS = "問卷回覆明細";
-var TIMEZONE = "Asia/Hong_Kong";
-var SYNC_SECRET = "";
+var SHEET_DETAILS   = "問卷回覆明細";
+var SHEET_AUDIT     = "_audit";
+var TIMEZONE        = "Asia/Hong_Kong";
 
 var RECORD_HEADERS = [
   "流水號",
@@ -43,30 +52,21 @@ var QUESTION_HEADERS = [
 
 var DEFAULT_QUESTIONS = [
   [
-    "survey1",
-    1,
-    "單選",
-    "是",
+    "survey1", 1, "單選", "是",
     "請問您目前對本次太極電玩體驗的滿意度？",
     "非常滿意|滿意|普通|還可更好",
     "How satisfied are you with the Tai Chi exergame experience?",
     "Very Satisfied|Satisfied|Neutral|Could Improve"
   ],
   [
-    "survey1",
-    2,
-    "量表",
-    "是",
+    "survey1", 2, "量表", "是",
     "請問您覺得太極電玩介面與動作指引是否容易跟隨？（1=非常困難，5=非常容易）",
     "非常困難|非常容易",
     "How easy was it to follow the Tai Chi game instructions? (1=Very hard, 5=Very easy)",
     "Very hard|Very easy"
   ],
   [
-    "survey2",
-    1,
-    "單選",
-    "是",
+    "survey2", 1, "單選", "是",
     "您今天最喜歡活動中的哪個環節？",
     "太極互動|場地氛圍|工作人員服務|整體流程",
     "Which part of today's event did you enjoy the most?",
@@ -74,27 +74,30 @@ var DEFAULT_QUESTIONS = [
   ]
 ];
 
-var DETAIL_HEADERS = [
-  "送出時間",
-  "流水號",
-  "參加者名稱",
-  "站別",
-  "題號",
-  "題目",
-  "回覆內容"
-];
+var DETAIL_HEADERS = ["送出時間", "流水號", "參加者名稱", "站別", "題號", "題目", "回覆內容"];
+var AUDIT_HEADERS  = ["時間", "Action", "Serial", "結果", "錯誤訊息"];
 
-/**
- * GET 接口：
- * - ?action=questions：讀取「問卷題目」分頁並回傳最新題目 JSON（若分頁未建會自動建立示範題目）
- * - 無參數：服務健康檢查
- */
+var VALID_GENDERS  = ["男", "女", "不透露", "其他", "Male", "Female", "Other", "未填寫"];
+var VALID_STATIONS = ["survey1", "survey2"];
+var MAX_NAME_LEN   = 50;
+var MAX_NOTE_LEN   = 200;
+var MAX_Q_LEN      = 300;
+var MAX_ANS_LEN    = 500;
+var MAX_SUM_LEN    = 1000;
+var MAX_ANSWERS    = 50;
+
+// ============================================================
+// Entry points
+// ============================================================
+
 function doGet(e) {
   try {
     var params = (e && e.parameter) ? e.parameter : {};
     var action = String(params.action || "").trim().toLowerCase();
 
-    var recordSheet = getOrCreateRecordSheet();
+    assertSecret(params.secret);
+
+    getOrCreateRecordSheet();
     var questionSheet = getOrCreateQuestionSheet();
 
     if (action === "questions") {
@@ -107,238 +110,376 @@ function doGet(e) {
       });
     }
 
+    // 健康檢查不洩漏工作表名稱與筆數
     return jsonOutput({
       ok: true,
-      service: "ERC_gies2026 Google Sheets Sequential Serial & Dynamic Survey Backend",
-      sheetName: SHEET_RECORDS,
-      questionSheetName: SHEET_QUESTIONS,
-      totalRows: Math.max(0, recordSheet.getLastRow() - 1)
+      service: "ERC_gies2026 Backend",
+      updatedAt: formatNow()
     });
   } catch (err) {
-    return jsonOutput({
-      ok: false,
-      error: err && err.message ? err.message : String(err)
-    });
+    writeAudit("GET", "", "error", err && err.message ? err.message : String(err));
+    return jsonOutput({ ok: false, error: safeErrorMessage(err) });
   }
 }
 
-/**
- * POST 接口：
- * - action === "register"      ：順排配發 3 位數流水號（001, 002...）並寫入「參加者紀錄」新列
- * - action === "submit_survey" ：即時更新「參加者紀錄」同一列＋將各題答案寫入「問卷回覆明細」
- * - action === "verify"（預設）：工作人員核銷完成，更新「參加者紀錄」同一列
- */
 function doPost(e) {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(15000)) {
-    return jsonOutput({ ok: false, error: "Server busy, please retry" });
+    return jsonOutput({ ok: false, error: "Server busy, please retry", retryable: true });
   }
 
+  var action = "";
+  var serialForLog = "";
   try {
-    var rawBody = e && e.postData && e.postData.contents ? e.postData.contents : "";
-    if (!rawBody) {
-      return jsonOutput({ ok: false, error: "Empty request body" });
-    }
+    var payload = parsePayload(e);
+    assertSecret(payload.secret);
 
-    var payload = JSON.parse(rawBody);
-    if (SYNC_SECRET && payload.secret !== SYNC_SECRET) {
-      return jsonOutput({ ok: false, error: "Invalid sync secret" });
-    }
+    action = String(payload.action || "verify").trim().toLowerCase();
+    var rec = (payload.record && typeof payload.record === "object" && !Array.isArray(payload.record))
+      ? payload.record
+      : payload;
 
-    var action = String(payload.action || "verify").trim().toLowerCase();
-    var rec = payload.record || payload;
+    serialForLog = String(rec.serial || rec.userId || "");
+
     var sheet = getOrCreateRecordSheet();
+    assertHeaders(sheet, RECORD_HEADERS);
     getOrCreateQuestionSheet();
 
-    // 1. 新用戶註冊：按時間順排配發 3 位數純數字流水號
     if (action === "register") {
-      if (!rec.name) {
-        return jsonOutput({ ok: false, error: "Missing required field (name)" });
-      }
-
-      var nextSerial = getNextSequentialSerial(sheet);
-      var regTime = rec.registeredAt || formatNow();
-      var newRowIndex = sheet.getLastRow() + 1;
-
-      var newRow = [
-        nextSerial,
-        regTime,
-        String(rec.name || ""),
-        String(rec.gender || ""),
-        rec.age ? String(rec.age) : "未填寫",
-        "0/3",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        ""
-      ];
-
-      sheet.getRange(newRowIndex, 1).setNumberFormat("@");
-      sheet.getRange(newRowIndex, 1, 1, RECORD_HEADERS.length).setValues([newRow]);
-
-      return jsonOutput({
-        ok: true,
-        action: "register",
-        serial: nextSerial,
-        row: newRowIndex,
-        registeredAt: regTime
-      });
+      return handleRegister(sheet, rec);
     }
-
-    // 2. 送出問卷（第2站 太極電玩調查 / 第3站 問卷二）：更新參加者同一列 + 寫入逐題明細分頁
     if (action === "submit_survey") {
-      var stationKey = normalizeStationKey(rec.station || "");
-      if (!stationKey) {
-        return jsonOutput({ ok: false, error: "Invalid station key" });
-      }
-
-      var serial = normalizeSerial(rec.serial || rec.userId || "");
-      var rowIndex = serial ? findRowBySerial(sheet, serial) : -1;
-
-      if (rowIndex <= 1) {
-        serial = getNextSequentialSerial(sheet);
-        rowIndex = sheet.getLastRow() + 1;
-        var baseRow = [
-          serial,
-          rec.registeredAt || formatNow(),
-          String(rec.name || ""),
-          String(rec.gender || ""),
-          rec.age ? String(rec.age) : "未填寫",
-          rec.progress || "1/3",
-          rec.stamp1_taichi_time || "",
-          rec.stamp2_survey1_time || "",
-          rec.survey1_answer || "",
-          rec.stamp3_survey2_time || "",
-          rec.survey2_answer || "",
-          "",
-          ""
-        ];
-        sheet.getRange(rowIndex, 1).setNumberFormat("@");
-        sheet.getRange(rowIndex, 1, 1, RECORD_HEADERS.length).setValues([baseRow]);
-      } else {
-        var existingRow = sheet.getRange(rowIndex, 1, 1, RECORD_HEADERS.length).getDisplayValues()[0];
-        if (stationKey === "survey1") {
-          existingRow[7] = rec.stampedAt || formatNow();
-          existingRow[8] = rec.summary || rec.survey1_answer || "";
-        } else if (stationKey === "survey2") {
-          existingRow[9] = rec.stampedAt || formatNow();
-          existingRow[10] = rec.summary || rec.survey2_answer || "";
-        }
-        if (rec.progress) existingRow[5] = String(rec.progress);
-        sheet.getRange(rowIndex, 1).setNumberFormat("@");
-        sheet.getRange(rowIndex, 1, 1, RECORD_HEADERS.length).setValues([existingRow]);
-      }
-
-      // 寫入「問卷回覆明細」分頁（方便研究統計與 SPSS 匯入）
-      if (Array.isArray(rec.answers) && rec.answers.length > 0) {
-        var detailSheet = getOrCreateDetailSheet();
-        var stationLabel = stationKey === "survey1" ? "太極電玩調查" : "問卷二";
-        var submittedAt = rec.stampedAt || formatNow();
-        var detailRows = [];
-        for (var i = 0; i < rec.answers.length; i++) {
-          var ans = rec.answers[i] || {};
-          detailRows.push([
-            submittedAt,
-            serial,
-            String(rec.name || ""),
-            stationLabel,
-            String(ans.qNo || (i + 1)),
-            String(ans.question || ""),
-            String(ans.answer || "")
-          ]);
-        }
-        var startRow = detailSheet.getLastRow() + 1;
-        detailSheet.getRange(startRow, 2, detailRows.length, 1).setNumberFormat("@");
-        detailSheet.getRange(startRow, 1, detailRows.length, DETAIL_HEADERS.length).setValues(detailRows);
-      }
-
-      return jsonOutput({
-        ok: true,
-        action: "submit_survey",
-        serial: serial,
-        row: rowIndex
-      });
+      return handleSubmitSurvey(sheet, rec);
     }
-
-    // 3. 工作人員核銷完成：依流水號更新同一列
-    var incomingSerial = normalizeSerial(rec.serial || rec.userId || "");
-    var existingRowIndex = incomingSerial ? findRowBySerial(sheet, incomingSerial) : -1;
-
-    if (existingRowIndex > 1) {
-      var prev = sheet.getRange(existingRowIndex, 1, 1, RECORD_HEADERS.length).getDisplayValues()[0];
-      var updatedRow = [
-        incomingSerial,
-        prev[1] || rec.registeredAt || formatNow(),
-        rec.name || prev[2] || "",
-        rec.gender || prev[3] || "",
-        rec.age ? String(rec.age) : (prev[4] || "未填寫"),
-        rec.progress || prev[5] || "",
-        rec.stamp1_taichi_time || prev[6] || "尚未蓋章",
-        rec.stamp2_survey1_time || prev[7] || "尚未蓋章",
-        rec.survey1_answer || prev[8] || "-",
-        rec.stamp3_survey2_time || prev[9] || "尚未蓋章",
-        rec.survey2_answer || prev[10] || "-",
-        rec.verifiedAt || formatNow(),
-        rec.note || prev[12] || "感謝參與本次活動！"
-      ];
-
-      sheet.getRange(existingRowIndex, 1).setNumberFormat("@");
-      sheet.getRange(existingRowIndex, 1, 1, RECORD_HEADERS.length).setValues([updatedRow]);
-
-      return jsonOutput({
-        ok: true,
-        action: "verify",
-        serial: incomingSerial,
-        row: existingRowIndex
-      });
+    if (action === "verify") {
+      return handleVerify(sheet, rec);
     }
-
-    var assignedSerial = getNextSequentialSerial(sheet);
-    var appendRowIndex = sheet.getLastRow() + 1;
-    var fullRow = [
-      assignedSerial,
-      rec.registeredAt || formatNow(),
-      String(rec.name || ""),
-      String(rec.gender || ""),
-      rec.age ? String(rec.age) : "未填寫",
-      rec.progress || "",
-      rec.stamp1_taichi_time || "尚未蓋章",
-      rec.stamp2_survey1_time || "尚未蓋章",
-      rec.survey1_answer || "-",
-      rec.stamp3_survey2_time || "尚未蓋章",
-      rec.survey2_answer || "-",
-      rec.verifiedAt || formatNow(),
-      rec.note || "感謝參與本次活動！"
-    ];
-
-    sheet.getRange(appendRowIndex, 1).setNumberFormat("@");
-    sheet.getRange(appendRowIndex, 1, 1, RECORD_HEADERS.length).setValues([fullRow]);
-
-    return jsonOutput({
-      ok: true,
-      action: "verify",
-      serial: assignedSerial,
-      row: appendRowIndex
-    });
+    throw new Error("Unsupported action");
   } catch (err) {
-    return jsonOutput({
-      ok: false,
-      error: err && err.message ? err.message : String(err)
-    });
+    writeAudit(action || "POST", serialForLog, "error", err && err.message ? err.message : String(err));
+    return jsonOutput({ ok: false, error: safeErrorMessage(err) });
   } finally {
     lock.releaseLock();
   }
 }
 
+// ============================================================
+// Action handlers
+// ============================================================
+
+function handleRegister(sheet, rec) {
+  var name    = sanitizeName(rec.name);
+  var gender  = sanitizeGender(rec.gender);
+  var age     = sanitizeAge(rec.age);
+  var regTime = sanitizeTime(rec.registeredAt) || formatNow();
+
+  var nextSerial  = getNextSequentialSerial(sheet);
+  var newRowIndex = sheet.getLastRow() + 1;
+
+  var row = buildRecordRow({
+    serial: nextSerial,
+    registeredAt: regTime,
+    name: name,
+    gender: gender,
+    age: age,
+    progress: "0/3",
+    stamp1_taichi_time: "",
+    stamp2_survey1_time: "",
+    survey1_answer: "",
+    stamp3_survey2_time: "",
+    survey2_answer: "",
+    verifiedAt: "",
+    note: ""
+  });
+
+  sheet.getRange(newRowIndex, 1).setNumberFormat("@");
+  sheet.getRange(newRowIndex, 1, 1, RECORD_HEADERS.length).setValues([row]);
+
+  writeAudit("register", nextSerial, "ok", "");
+
+  return jsonOutput({
+    ok: true,
+    action: "register",
+    serial: nextSerial,
+    row: newRowIndex,
+    registeredAt: regTime
+  });
+}
+
+function handleSubmitSurvey(sheet, rec) {
+  var stationKey = normalizeStationKey(rec.station || "");
+  if (VALID_STATIONS.indexOf(stationKey) === -1) {
+    throw new Error("Invalid station key");
+  }
+
+  var serial = normalizeSerial(rec.serial || rec.userId || "");
+  var rowIndex = serial ? findRowBySerial(sheet, serial) : -1;
+  var stampedAt = sanitizeTime(rec.stampedAt) || formatNow();
+  var summary = sanitizeText(rec.summary || rec[stationKey + "_answer"] || "", MAX_SUM_LEN);
+  var participantName = "";
+
+  if (rowIndex > 1) {
+    var existingRow = sheet.getRange(rowIndex, 1, 1, RECORD_HEADERS.length).getDisplayValues()[0];
+    if (stationKey === "survey1") {
+      existingRow[7] = stampedAt;
+      existingRow[8] = summary;
+    } else {
+      existingRow[9] = stampedAt;
+      existingRow[10] = summary;
+    }
+    var p = sanitizeProgress(rec.progress);
+    if (p) existingRow[5] = p;
+
+    sheet.getRange(rowIndex, 1).setNumberFormat("@");
+    sheet.getRange(rowIndex, 1, 1, RECORD_HEADERS.length).setValues([existingRow]);
+    participantName = sanitizeText(rec.name || existingRow[2] || "", MAX_NAME_LEN);
+  } else {
+    // 現場網路短暫中斷時若註冊尚未入表，只要帶有合法姓名仍補建一筆，避免遺失問卷
+    var fallbackName = sanitizeName(rec.name);
+    serial = getNextSequentialSerial(sheet);
+    rowIndex = sheet.getLastRow() + 1;
+    var baseRow = buildRecordRow({
+      serial: serial,
+      registeredAt: sanitizeTime(rec.registeredAt) || formatNow(),
+      name: fallbackName,
+      gender: sanitizeGender(rec.gender),
+      age: sanitizeAge(rec.age),
+      progress: sanitizeProgress(rec.progress) || "1/3",
+      stamp1_taichi_time: sanitizeTime(rec.stamp1_taichi_time),
+      stamp2_survey1_time: stationKey === "survey1" ? stampedAt : sanitizeTime(rec.stamp2_survey1_time),
+      survey1_answer: stationKey === "survey1" ? summary : sanitizeText(rec.survey1_answer || "", MAX_SUM_LEN),
+      stamp3_survey2_time: stationKey === "survey2" ? stampedAt : sanitizeTime(rec.stamp3_survey2_time),
+      survey2_answer: stationKey === "survey2" ? summary : sanitizeText(rec.survey2_answer || "", MAX_SUM_LEN),
+      verifiedAt: "",
+      note: ""
+    });
+    sheet.getRange(rowIndex, 1).setNumberFormat("@");
+    sheet.getRange(rowIndex, 1, 1, RECORD_HEADERS.length).setValues([baseRow]);
+    participantName = fallbackName;
+    writeAudit("submit_survey:auto-register", serial, "ok", "");
+  }
+
+  // 寫入「問卷回覆明細」分頁（方便 Excel / SPSS 分析）
+  if (Array.isArray(rec.answers) && rec.answers.length > 0) {
+    if (rec.answers.length > MAX_ANSWERS) throw new Error("Too many answers");
+
+    var detailSheet = getOrCreateDetailSheet();
+    assertHeaders(detailSheet, DETAIL_HEADERS);
+    var stationLabel = stationKey === "survey1" ? "太極電玩調查" : "問卷二";
+    var detailRows = [];
+
+    for (var i = 0; i < rec.answers.length; i++) {
+      var ans = (rec.answers[i] && typeof rec.answers[i] === "object") ? rec.answers[i] : {};
+      var qNo = ans.qNo !== undefined ? parseInt(ans.qNo, 10) : (i + 1);
+      if (!isFinite(qNo) || qNo < 0) qNo = i + 1;
+      detailRows.push([
+        stampedAt,
+        serial,
+        participantName,
+        stationLabel,
+        String(qNo),
+        sanitizeText(ans.question || "", MAX_Q_LEN),
+        sanitizeText(ans.answer || "", MAX_ANS_LEN)
+      ]);
+    }
+
+    var startRow = detailSheet.getLastRow() + 1;
+    detailSheet.getRange(startRow, 2, detailRows.length, 1).setNumberFormat("@");
+    detailSheet.getRange(startRow, 1, detailRows.length, DETAIL_HEADERS.length).setValues(detailRows);
+  }
+
+  writeAudit("submit_survey:" + stationKey, serial, "ok", "");
+
+  return jsonOutput({ ok: true, action: "submit_survey", serial: serial, row: rowIndex });
+}
+
+function handleVerify(sheet, rec) {
+  var incomingSerial   = normalizeSerial(rec.serial || rec.userId || "");
+  var existingRowIndex = incomingSerial ? findRowBySerial(sheet, incomingSerial) : -1;
+
+  if (existingRowIndex > 1) {
+    var prev = sheet.getRange(existingRowIndex, 1, 1, RECORD_HEADERS.length).getDisplayValues()[0];
+
+    // 核心基本資料與首次核銷時間不覆蓋，防篡改
+    var name   = (prev[2] && prev[2].trim()) ? prev[2] : sanitizeName(rec.name || "");
+    var gender = (prev[3] && prev[3].trim() && prev[3] !== "未填寫") ? prev[3] : sanitizeGender(rec.gender);
+    var age    = (prev[4] && prev[4].trim() && prev[4] !== "未填寫") ? prev[4] : sanitizeAge(rec.age);
+
+    var progress = sanitizeProgress(rec.progress) || prev[5] || "";
+    var stamp1   = sanitizeTime(rec.stamp1_taichi_time)  || prev[6] || "尚未蓋章";
+    var stamp2   = sanitizeTime(rec.stamp2_survey1_time) || prev[7] || "尚未蓋章";
+    var ans1     = sanitizeText(rec.survey1_answer || "", MAX_SUM_LEN) || prev[8] || "-";
+    var stamp3   = sanitizeTime(rec.stamp3_survey2_time) || prev[9] || "尚未蓋章";
+    var ans2     = sanitizeText(rec.survey2_answer || "", MAX_SUM_LEN) || prev[10] || "-";
+
+    // 首次認證時間鎖定，防止重複領獎覆蓋
+    var verifiedAt = (prev[11] && prev[11].trim()) ? prev[11] : (sanitizeTime(rec.verifiedAt) || formatNow());
+    var note       = sanitizeNote(rec.note, prev[12] || "感謝參與本次活動！");
+
+    var updatedRow = buildRecordRow({
+      serial: incomingSerial,
+      registeredAt: prev[1] || sanitizeTime(rec.registeredAt) || formatNow(),
+      name: name,
+      gender: gender,
+      age: age,
+      progress: progress,
+      stamp1_taichi_time: stamp1,
+      stamp2_survey1_time: stamp2,
+      survey1_answer: ans1,
+      stamp3_survey2_time: stamp3,
+      survey2_answer: ans2,
+      verifiedAt: verifiedAt,
+      note: note
+    });
+
+    sheet.getRange(existingRowIndex, 1).setNumberFormat("@");
+    sheet.getRange(existingRowIndex, 1, 1, RECORD_HEADERS.length).setValues([updatedRow]);
+
+    writeAudit("verify(update)", incomingSerial, "ok", "");
+
+    return jsonOutput({ ok: true, action: "verify", serial: incomingSerial, row: existingRowIndex });
+  }
+
+  // 若先前離線註冊未寫入，於核銷時補建新列
+  var assignedSerial = getNextSequentialSerial(sheet);
+  var appendRowIndex = sheet.getLastRow() + 1;
+  var fullRow = buildRecordRow({
+    serial: assignedSerial,
+    registeredAt: sanitizeTime(rec.registeredAt) || formatNow(),
+    name: sanitizeName(rec.name || ""),
+    gender: sanitizeGender(rec.gender),
+    age: sanitizeAge(rec.age),
+    progress: sanitizeProgress(rec.progress) || "",
+    stamp1_taichi_time: sanitizeTime(rec.stamp1_taichi_time) || "尚未蓋章",
+    stamp2_survey1_time: sanitizeTime(rec.stamp2_survey1_time) || "尚未蓋章",
+    survey1_answer: sanitizeText(rec.survey1_answer || "", MAX_SUM_LEN) || "-",
+    stamp3_survey2_time: sanitizeTime(rec.stamp3_survey2_time) || "尚未蓋章",
+    survey2_answer: sanitizeText(rec.survey2_answer || "", MAX_SUM_LEN) || "-",
+    verifiedAt: sanitizeTime(rec.verifiedAt) || formatNow(),
+    note: sanitizeNote(rec.note, "感謝參與本次活動！")
+  });
+
+  sheet.getRange(appendRowIndex, 1).setNumberFormat("@");
+  sheet.getRange(appendRowIndex, 1, 1, RECORD_HEADERS.length).setValues([fullRow]);
+
+  writeAudit("verify(append)", assignedSerial, "ok", "");
+
+  return jsonOutput({ ok: true, action: "verify", serial: assignedSerial, row: appendRowIndex });
+}
+
+// ============================================================
+// Security / validation
+// ============================================================
+
+function getSyncSecret() {
+  var s = PropertiesService.getScriptProperties().getProperty("SYNC_SECRET");
+  if (!s) throw new Error("Server misconfigured: SYNC_SECRET not set");
+  return s;
+}
+
+function assertSecret(provided) {
+  var expected = getSyncSecret();
+  var got = String(provided === null || provided === undefined ? "" : provided);
+  if (!timingSafeEqual(got, expected)) {
+    throw new Error("Unauthorized");
+  }
+}
+
+function timingSafeEqual(a, b) {
+  if (a.length !== b.length) return false;
+  var diff = 0;
+  for (var i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+function parsePayload(e) {
+  if (!e || !e.postData || !e.postData.contents) throw new Error("Empty request body");
+  var p;
+  try {
+    p = JSON.parse(e.postData.contents);
+  } catch (_) {
+    throw new Error("Malformed JSON");
+  }
+  if (p === null || typeof p !== "object" || Array.isArray(p)) {
+    throw new Error("Payload must be a JSON object");
+  }
+  return p;
+}
+
+function safeErrorMessage(err) {
+  var msg = err && err.message ? String(err.message) : String(err);
+  return msg.length > 200 ? msg.slice(0, 200) : msg;
+}
+
+// 防範試算表公式注入（=、+、-、@ 開頭觸發公式）
+function guardFormula(s) {
+  if (!s) return "";
+  if (/^[=+@\t\r]/.test(s)) return "'" + s;
+  if (/^-/.test(s) && s.length > 1 && !/^-\d+(\.\d+)?$/.test(s)) return "'" + s;
+  return s;
+}
+
+function sanitizeName(v) {
+  var s = String(v === null || v === undefined ? "" : v).trim();
+  if (!s) throw new Error("Missing required field (name)");
+  if (s.length > MAX_NAME_LEN) throw new Error("name too long (max " + MAX_NAME_LEN + ")");
+  if (/[\u0000-\u001F\u007F]/.test(s)) throw new Error("name contains control chars");
+  return guardFormula(s);
+}
+
+function sanitizeGender(v) {
+  var s = String(v === null || v === undefined ? "" : v).trim();
+  return VALID_GENDERS.indexOf(s) >= 0 ? s : "未填寫";
+}
+
+function sanitizeAge(v) {
+  if (v === undefined || v === null || v === "") return "未填寫";
+  var n = Number(v);
+  return (isFinite(n) && Math.floor(n) === n && n >= 1 && n <= 120) ? String(n) : "未填寫";
+}
+
+function sanitizeTime(v) {
+  if (v === undefined || v === null || v === "") return "";
+  var s = String(v).trim();
+  if (!s || s === "尚未蓋章" || s === "Not stamped" || s === "-") return "";
+  if (s.length > 32) throw new Error("timestamp too long");
+  if (!/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/.test(s)) {
+    throw new Error("Invalid timestamp format");
+  }
+  return s;
+}
+
+function sanitizeText(v, maxLen) {
+  var s = String(v === null || v === undefined ? "" : v);
+  if (s.length > maxLen) s = s.slice(0, maxLen);
+  s = s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "");
+  return guardFormula(s);
+}
+
+function sanitizeNote(v, fallback) {
+  if (v === undefined) return fallback;
+  var s = String(v === null ? "" : v).trim();
+  if (s.length > MAX_NOTE_LEN) throw new Error("note too long (max " + MAX_NOTE_LEN + ")");
+  s = s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "");
+  return guardFormula(s);
+}
+
+function sanitizeProgress(v) {
+  var s = String(v === null || v === undefined ? "" : v).trim();
+  if (/^[0-3]\/3$/.test(s)) return s;
+  return "";
+}
+
+// ============================================================
+// Sheet helpers
+// ============================================================
+
 function getOrCreateRecordSheet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName(SHEET_RECORDS);
-  if (!sheet) {
-    sheet = ss.insertSheet(SHEET_RECORDS);
-  }
+  if (!sheet) sheet = ss.insertSheet(SHEET_RECORDS);
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(RECORD_HEADERS);
     styleHeaderRow(sheet, RECORD_HEADERS.length, "#0E505B");
@@ -350,9 +491,7 @@ function getOrCreateRecordSheet() {
 function getOrCreateQuestionSheet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName(SHEET_QUESTIONS);
-  if (!sheet) {
-    sheet = ss.insertSheet(SHEET_QUESTIONS);
-  }
+  if (!sheet) sheet = ss.insertSheet(SHEET_QUESTIONS);
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(QUESTION_HEADERS);
     styleHeaderRow(sheet, QUESTION_HEADERS.length, "#166D79");
@@ -364,13 +503,22 @@ function getOrCreateQuestionSheet() {
 function getOrCreateDetailSheet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName(SHEET_DETAILS);
-  if (!sheet) {
-    sheet = ss.insertSheet(SHEET_DETAILS);
-  }
+  if (!sheet) sheet = ss.insertSheet(SHEET_DETAILS);
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(DETAIL_HEADERS);
     styleHeaderRow(sheet, DETAIL_HEADERS.length, "#1B7A6E");
     sheet.getRange("B:B").setNumberFormat("@");
+  }
+  return sheet;
+}
+
+function getOrCreateAuditSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName(SHEET_AUDIT);
+  if (!sheet) sheet = ss.insertSheet(SHEET_AUDIT);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(AUDIT_HEADERS);
+    styleHeaderRow(sheet, AUDIT_HEADERS.length, "#6B4E9B");
   }
   return sheet;
 }
@@ -383,6 +531,59 @@ function styleHeaderRow(sheet, colCount, bgHex) {
   headerRange.setHorizontalAlignment("center");
   sheet.setFrozenRows(1);
 }
+
+function assertHeaders(sheet, expected) {
+  var lastCol = sheet.getLastColumn();
+  if (lastCol < expected.length) {
+    throw new Error("Sheet '" + sheet.getName() + "' has fewer columns than expected");
+  }
+  var actual = sheet.getRange(1, 1, 1, expected.length).getDisplayValues()[0];
+  for (var i = 0; i < expected.length; i++) {
+    if (String(actual[i]).trim() !== expected[i]) {
+      throw new Error(
+        "Sheet '" + sheet.getName() + "' header mismatch at column " + (i + 1) +
+        ": expected '" + expected[i] + "', got '" + actual[i] + "'"
+      );
+    }
+  }
+}
+
+function buildRecordRow(o) {
+  return [
+    String(o.serial || ""),
+    String(o.registeredAt || ""),
+    String(o.name || ""),
+    String(o.gender || ""),
+    String(o.age || "未填寫"),
+    String(o.progress || ""),
+    String(o.stamp1_taichi_time || ""),
+    String(o.stamp2_survey1_time || ""),
+    String(o.survey1_answer || ""),
+    String(o.stamp3_survey2_time || ""),
+    String(o.survey2_answer || ""),
+    String(o.verifiedAt || ""),
+    String(o.note || "")
+  ];
+}
+
+function writeAudit(action, serial, result, errMsg) {
+  try {
+    var sheet = getOrCreateAuditSheet();
+    sheet.appendRow([
+      formatNow(),
+      String(action || ""),
+      String(serial || ""),
+      String(result || ""),
+      guardFormula(String(errMsg || "").slice(0, 200))
+    ]);
+  } catch (_) {
+    // 稽核寫入失敗不阻斷主流程
+  }
+}
+
+// ============================================================
+// Question reading / normalization
+// ============================================================
 
 function readQuestionsFromSheet(sheet) {
   var result = { survey1: [], survey2: [] };
@@ -469,6 +670,10 @@ function splitOptions(raw) {
   });
 }
 
+// ============================================================
+// Serial helpers
+// ============================================================
+
 function getNextSequentialSerial(sheet) {
   var lastRow = sheet.getLastRow();
   if (lastRow <= 1) return "001";
@@ -487,7 +692,7 @@ function getNextSequentialSerial(sheet) {
 
 function normalizeSerial(raw) {
   var s = String(raw === null || raw === undefined ? "" : raw).trim();
-  if (!/^\d{1,5}$/.test(s)) return "";
+  if (!/^\d{1,9}$/.test(s)) return "";
   var n = parseInt(s, 10);
   if (isNaN(n) || n <= 0) return "";
   return padSerial3(n);
@@ -512,6 +717,10 @@ function findRowBySerial(sheet, targetSerial) {
   }
   return -1;
 }
+
+// ============================================================
+// Misc
+// ============================================================
 
 function formatNow() {
   return Utilities.formatDate(new Date(), TIMEZONE, "yyyy-MM-dd HH:mm:ss");

@@ -3853,12 +3853,11 @@
       const SURVEY_CACHE_KEY = "erc_gies2026_surveys_cache_v1";
 
       /**
-       * 後端自動寫入 Google Drive / CSV 設定：
-       * - 部署在 Netlify（http/https）時，自動呼叫同網域 Netlify Function `/api/sync-record`（無 CORS 問題、密鑰不暴露）。
-       * - 若僅於本機雙擊 `file://` 測試且想直接寫入 Google Drive，可選擇性於此填入 Google Apps Script Web App URL。
+       * 安全後端同步端點：
+       * 所有與 Google Sheets 溝通的請求皆透過同網域 Cloudflare Pages Function (`/api/sync-record`)
+       * 在伺服器端轉發並附帶加密密鑰，前端原始碼不暴露 Google Apps Script 網址或密鑰。
        */
-      const NETLIFY_SYNC_ENDPOINT = "/api/sync-record";
-      const DIRECT_GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby5165fvfC55tg-g2s0XLXyia308m-wPYwDYzhJRKHzxPSxOZ-8f-nMr9yVnhUtpbvG/exec";
+      const API_SYNC_ENDPOINT = "/api/sync-record";
 
       // Complete Bilingual Dictionary (Traditional Chinese / English)
       const I18N = {
@@ -4389,24 +4388,11 @@
       }
 
       async function fetchDynamicSurveysFromSheets() {
-        const useNetlify = isNetlifyHosted();
-        let data = null;
+        if (!hasBackendApi()) return;
         try {
-          if (useNetlify) {
-            const res = await fetch(`${NETLIFY_SYNC_ENDPOINT}?action=questions`, { method: "GET", cache: "no-store" });
-            const parsed = await res.json().catch(() => null);
-            if (res.ok && parsed && parsed.ok && parsed.surveys) {
-              data = parsed;
-            }
-          }
-          if (!data && DIRECT_GOOGLE_SCRIPT_URL) {
-            const res = await fetch(`${DIRECT_GOOGLE_SCRIPT_URL}?action=questions`, { method: "GET", redirect: "follow" });
-            const parsed = await res.json().catch(() => null);
-            if (res.ok && parsed && parsed.ok && parsed.surveys) {
-              data = parsed;
-            }
-          }
-          if (data && data.surveys) {
+          const res = await fetch(`${API_SYNC_ENDPOINT}?action=questions`, { method: "GET", cache: "no-store" });
+          const data = await res.json().catch(() => null);
+          if (res.ok && data && data.ok && data.surveys) {
             dynamicSurveys = {
               survey1: Array.isArray(data.surveys.survey1) ? data.surveys.survey1 : [],
               survey2: Array.isArray(data.surveys.survey2) ? data.surveys.survey2 : []
@@ -6232,7 +6218,7 @@
       });
 
       async function submitSurveyToGoogleSheets(stationKey, stampedAt, summary, detailedAnswers) {
-        const useNetlify = isNetlifyHosted();
+        if (!hasBackendApi()) return;
         const payloadRecord = {
           userId: state.user.id,
           registeredAt: state.user.registeredAt || "",
@@ -6252,28 +6238,13 @@
         };
 
         try {
-          let ok = false;
-          let data = null;
-          if (useNetlify) {
-            const res = await fetch(NETLIFY_SYNC_ENDPOINT, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ action: "submit_survey", record: payloadRecord })
-            });
-            data = await res.json().catch(() => null);
-            ok = Boolean(res.ok && data && data.ok);
-          }
-          if (!ok && DIRECT_GOOGLE_SCRIPT_URL) {
-            const res = await fetch(DIRECT_GOOGLE_SCRIPT_URL, {
-              method: "POST",
-              headers: { "Content-Type": "text/plain;charset=utf-8" },
-              body: JSON.stringify({ action: "submit_survey", record: payloadRecord }),
-              redirect: "follow"
-            });
-            data = await res.json().catch(() => null);
-            ok = Boolean(res.ok && data && data.ok);
-          }
-          if (ok && data && data.serial && state.registered) {
+          const res = await fetch(API_SYNC_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "submit_survey", record: payloadRecord })
+          });
+          const data = await res.json().catch(() => null);
+          if (res.ok && data && data.ok && data.serial && state.registered) {
             state.user.id = String(data.serial).padStart(3, "0");
             saveState();
             if (page2UserSerialEl) page2UserSerialEl.textContent = state.user.id;
@@ -6492,43 +6463,20 @@
       });
 
       // ================= BACKEND GOOGLE SHEETS SYNC HOOK =================
-      function isNetlifyHosted() {
-        const host = String(window.location.hostname || "").toLowerCase();
-        return (window.location.protocol === "http:" || window.location.protocol === "https:") &&
-          (host.endsWith(".netlify.app") || host === "localhost" || host === "127.0.0.1");
+      function hasBackendApi() {
+        return window.location.protocol === "http:" || window.location.protocol === "https:";
       }
 
       async function registerUserToGoogleSheets(regRecord) {
-        const useNetlify = isNetlifyHosted();
-        const tryDirect = async () => {
-          if (!DIRECT_GOOGLE_SCRIPT_URL) return null;
-          const res = await fetch(DIRECT_GOOGLE_SCRIPT_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "register", record: regRecord }),
-            redirect: "follow"
-          });
-          const data = await res.json();
-          return (res.ok && data && data.ok) ? data : null;
-        };
-
-        let data = null;
+        if (!hasBackendApi()) return;
         try {
-          if (useNetlify) {
-            const res = await fetch(NETLIFY_SYNC_ENDPOINT, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ action: "register", record: regRecord })
-            });
-            const parsed = await res.json().catch(() => null);
-            if (res.ok && parsed && parsed.ok) {
-              data = parsed;
-            }
-          }
-          if (!data) {
-            data = await tryDirect();
-          }
-          if (data && data.serial && state.registered) {
+          const res = await fetch(API_SYNC_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "register", record: regRecord })
+          });
+          const data = await res.json().catch(() => null);
+          if (res.ok && data && data.ok && data.serial && state.registered) {
             state.user.id = String(data.serial).padStart(3, "0");
             saveState();
             if (page2UserSerialEl) page2UserSerialEl.textContent = state.user.id;
@@ -6576,41 +6524,25 @@
         const dict = t();
         saveRecordToLocalVerifiedLog(record);
 
-        const useNetlify = isNetlifyHosted();
-        if (!useNetlify && !DIRECT_GOOGLE_SCRIPT_URL) {
+        if (!hasBackendApi()) {
           backendSyncTextEl.textContent = dict.syncPendingLocal;
           return;
         }
 
         backendSyncTextEl.textContent = dict.syncSending;
         try {
-          let res = null;
-          let data = {};
+          const res = await fetch(API_SYNC_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "verify",
+              staffPin: STAFF_TEST_PIN,
+              record
+            })
+          });
+          const data = await res.json().catch(() => ({}));
 
-          if (useNetlify) {
-            res = await fetch(NETLIFY_SYNC_ENDPOINT, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                action: "verify",
-                staffPin: STAFF_TEST_PIN,
-                record
-              })
-            });
-            try { data = await res.json(); } catch (_) {}
-          }
-
-          if ((!res || !res.ok || data.ok === false) && DIRECT_GOOGLE_SCRIPT_URL) {
-            res = await fetch(DIRECT_GOOGLE_SCRIPT_URL, {
-              method: "POST",
-              headers: { "Content-Type": "text/plain;charset=utf-8" },
-              body: JSON.stringify({ action: "verify", record }),
-              redirect: "follow"
-            });
-            try { data = await res.json(); } catch (_) {}
-          }
-
-          if (!res || !res.ok || data.ok === false) {
+          if (!res.ok || data.ok === false) {
             throw new Error(data.error || "Sync failed");
           }
           if (data.serial && state.registered) {
