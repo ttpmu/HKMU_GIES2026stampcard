@@ -284,7 +284,22 @@
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
     }
 
-    /* Decorative Origami Bird PNG */
+    /* Decorative Cloud & Origami Bird PNGs */
+    .deco-cloud-header {
+      width: 44px;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 6px rgba(6, 36, 43, 0.22));
+      animation: cloudDrift 4.4s ease-in-out infinite;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    @keyframes cloudDrift {
+      0%, 100% { transform: translateX(0px) translateY(0px); }
+      50% { transform: translateX(3px) translateY(-3px); }
+    }
+
     .deco-bird-header {
       width: 34px;
       height: auto;
@@ -3069,8 +3084,9 @@
 
         <div class="header-top">
           <div class="brand-group">
-            <img src="./assets/bird.png" alt="" class="deco-bird-header" />
+            <img src="./assets/cloud.png" alt="" class="deco-cloud-header" />
             <h1 class="brand-title" data-brand-title>樂齡科技博覽活動2026</h1>
+            <img src="./assets/bird.png" alt="" class="deco-bird-header" />
           </div>
         </div>
 
@@ -3082,7 +3098,6 @@
 
       <div class="main-content">
         <form class="card reg-card" id="registrationForm" novalidate>
-          <img src="./assets/bird.png" alt="" class="deco-bird-card" />
 
           <!-- Required: Name -->
           <div class="form-field">
@@ -3214,8 +3229,9 @@
 
         <div class="header-top">
           <div class="brand-group">
-            <img src="./assets/bird.png" alt="" class="deco-bird-header" />
+            <img src="./assets/cloud.png" alt="" class="deco-cloud-header" />
             <h1 class="brand-title" data-brand-title>樂齡科技博覽活動2026</h1>
+            <img src="./assets/bird.png" alt="" class="deco-bird-header" />
           </div>
         </div>
 
