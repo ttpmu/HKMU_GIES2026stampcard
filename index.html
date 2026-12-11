@@ -1283,10 +1283,42 @@
       filter: drop-shadow(0 0 26px rgba(76, 201, 161, 0.55));
       transform: scale(0.35) rotate(-180deg);
       opacity: 0;
+      display: none;
     }
 
-    .taichi-overlay.active .taichi-emblem {
+    .taichi-emblem.is-current {
+      display: block;
+    }
+
+    .taichi-overlay.active .taichi-emblem.is-current.anim-spin {
       animation: taichiSpinFlow 1.75s cubic-bezier(0.22, 0.9, 0.28, 1) forwards;
+    }
+
+    .taichi-overlay.active .taichi-emblem.is-current.anim-pop {
+      animation: stampEmblemPop 1.65s cubic-bezier(0.22, 0.9, 0.28, 1) forwards;
+    }
+
+    @keyframes stampEmblemPop {
+      0% {
+        opacity: 0;
+        transform: scale(0.28) rotate(-16deg);
+      }
+      30% {
+        opacity: 1;
+        transform: scale(1.12) rotate(5deg);
+      }
+      55% {
+        opacity: 1;
+        transform: scale(0.97) rotate(-2deg);
+      }
+      80% {
+        opacity: 1;
+        transform: scale(1.04) rotate(0deg);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1.02) rotate(0deg);
+      }
     }
 
     @keyframes taichiSpinFlow {
@@ -3398,8 +3430,8 @@
         <circle cx="100" cy="8" r="4.5" fill="#7BF2CA" />
         <circle cx="100" cy="192" r="4.5" fill="#68CEF8" />
       </svg>
-      <!-- Fluid Yin-Yang Tai Chi Emblem -->
-      <svg class="taichi-emblem" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <!-- Station 1: Fluid Yin-Yang Tai Chi Emblem -->
+      <svg class="taichi-emblem anim-spin is-current" data-overlay-emblem="0" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <defs>
           <linearGradient id="taichiDarkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stop-color="#0D4F5C" />
@@ -3423,10 +3455,67 @@
         <circle cx="100" cy="54" r="13" fill="url(#taichiDarkGrad)" />
         <circle cx="100" cy="146" r="13" fill="url(#taichiLightGrad)" />
       </svg>
+
+      <!-- Station 2: Tai Chi Exergame Survey Seal Emblem -->
+      <svg class="taichi-emblem anim-pop" data-overlay-emblem="1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="gameSealBg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#14739E" />
+            <stop offset="55%" stop-color="#25A3CE" />
+            <stop offset="100%" stop-color="#48CFA4" />
+          </linearGradient>
+          <linearGradient id="gameSealRim" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#8AE4FF" />
+            <stop offset="100%" stop-color="#7AF0C5" />
+          </linearGradient>
+        </defs>
+        <circle cx="100" cy="100" r="92" fill="url(#gameSealBg)" stroke="url(#gameSealRim)" stroke-width="6" />
+        <circle cx="100" cy="100" r="78" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-dasharray="6 6" />
+        <!-- Gamepad Silhouette -->
+        <path d="M62 78 C49 78 40 90 42 108 L45 124 C47 134 55 138 62 134 L77 120 L123 120 L138 134 C145 138 153 134 155 124 L158 108 C160 90 151 78 138 78 Z" fill="#FFFFFF" />
+        <!-- D-Pad -->
+        <rect x="64" y="92" width="8" height="22" rx="3" fill="#177CA6" />
+        <rect x="57" y="99" width="22" height="8" rx="3" fill="#177CA6" />
+        <!-- Action Buttons -->
+        <circle cx="128" cy="96" r="5" fill="#46C99E" />
+        <circle cx="140" cy="104" r="5" fill="#259AD9" />
+        <circle cx="128" cy="112" r="5" fill="#F7C242" />
+        <circle cx="116" cy="104" r="5" fill="#2BB2C2" />
+        <!-- Top Sparkle Check Badge -->
+        <circle cx="100" cy="52" r="18" fill="#52DBA9" stroke="#FFFFFF" stroke-width="4" />
+        <path d="M92 52 L98 58 L109 46" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+
+      <!-- Station 3: Survey 2 Clipboard Seal Emblem -->
+      <svg class="taichi-emblem anim-pop" data-overlay-emblem="2" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="surveySealBg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0E5E6F" />
+            <stop offset="55%" stop-color="#229EB8" />
+            <stop offset="100%" stop-color="#4FD0A3" />
+          </linearGradient>
+          <linearGradient id="surveySealRim" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#87E2FF" />
+            <stop offset="100%" stop-color="#82F2C8" />
+          </linearGradient>
+        </defs>
+        <circle cx="100" cy="100" r="92" fill="url(#surveySealBg)" stroke="url(#surveySealRim)" stroke-width="6" />
+        <circle cx="100" cy="100" r="78" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-dasharray="6 6" />
+        <!-- Survey Clipboard -->
+        <rect x="60" y="54" width="80" height="96" rx="14" fill="#FFFFFF" />
+        <rect x="80" y="44" width="40" height="18" rx="8" fill="#7BF2CA" stroke="#FFFFFF" stroke-width="3" />
+        <!-- Survey Checklist Lines -->
+        <path d="M74 82 L80 88 L90 76" fill="none" stroke="#36BE97" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+        <line x1="98" y1="82" x2="126" y2="82" stroke="#167B9C" stroke-width="5" stroke-linecap="round" />
+        <path d="M74 106 L80 112 L90 100" fill="none" stroke="#36BE97" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+        <line x1="98" y1="106" x2="126" y2="106" stroke="#167B9C" stroke-width="5" stroke-linecap="round" />
+        <path d="M74 130 L80 136 L90 124" fill="none" stroke="#36BE97" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+        <line x1="98" y1="130" x2="118" y2="130" stroke="#167B9C" stroke-width="5" stroke-linecap="round" />
+      </svg>
     </div>
     <div class="taichi-caption-box">
       <div class="taichi-caption-title" id="taichiAnimTitle">太極核對完成 ✨</div>
-      <div class="taichi-caption-sub" id="taichiAnimSub">身心和諧 · 太極印花已為您蓋上</div>
+      <div class="taichi-caption-sub" id="taichiAnimSub">太極印花已為您蓋上</div>
     </div>
   </div>
 
@@ -4041,7 +4130,12 @@
           logoutConfirmBtn: "確認登出並清除",
           loggedOutToast: "已登出並清除所有資料",
           taichiAnimTitle: "太極核對完成 ✨",
-          taichiAnimSub: "身心和諧 · 太極印花已為您蓋上",
+          taichiAnimSub: "太極印花已為您蓋上",
+          stationAnims: [
+            { title: "太極核對完成 ✨", sub: "太極印花已為您蓋上" },
+            { title: "太極電玩問卷完成 ✨", sub: "太極電玩調查印花已為您蓋上" },
+            { title: "問卷二核對完成 ✨", sub: "問卷二印花已為您蓋上" }
+          ],
           mascotIdle: "開始儲印仔啦！",
           mascotCheer: "好叻呀！又儲多一個印花！",
           mascotGift: "儲齊 3 個印花喇！快啲去攤位換領紀念品啦！",
@@ -4217,7 +4311,12 @@
           logoutConfirmBtn: "Confirm Log Out",
           loggedOutToast: "Logged out and all data cleared",
           taichiAnimTitle: "Tai Chi Verified ✨",
-          taichiAnimSub: "Harmony Achieved · Stamp Collected",
+          taichiAnimSub: "Tai Chi Stamp Collected",
+          stationAnims: [
+            { title: "Tai Chi Verified ✨", sub: "Tai Chi Stamp Collected" },
+            { title: "Tai Chi Game Survey Verified ✨", sub: "Tai Chi Game Survey Stamp Collected" },
+            { title: "Survey 2 Verified ✨", sub: "Survey 2 Stamp Collected" }
+          ],
           mascotIdle: "Tap any stamp above to start!",
           mascotCheer: "Awesome! One more completed!",
           mascotGift: "Congrats! 3/3 collected — claim your gift at the counter!",
@@ -5736,11 +5835,20 @@
         if (cb) setTimeout(cb, 220);
       }
 
-      function playTaichiVerificationAnimation(onDone) {
+      function playStationVerificationAnimation(stationIdx, onDone) {
         const dict = t();
-        taichiAnimTitleEl.textContent = dict.taichiAnimTitle;
-        taichiAnimSubEl.textContent = dict.taichiAnimSub;
+        const animInfo = (dict.stationAnims && dict.stationAnims[stationIdx]) || {
+          title: dict.taichiAnimTitle,
+          sub: dict.taichiAnimSub
+        };
+        taichiAnimTitleEl.textContent = animInfo.title;
+        taichiAnimSubEl.textContent = animInfo.sub;
         taichiAnimDoneCallback = onDone;
+
+        // Show matching emblem for the stamped station
+        taichiOverlay.querySelectorAll("[data-overlay-emblem]").forEach((svgEl) => {
+          svgEl.classList.toggle("is-current", Number(svgEl.dataset.overlayEmblem) === stationIdx);
+        });
 
         // Re-trigger animations cleanly
         taichiOverlay.classList.remove("active");
@@ -5789,11 +5897,7 @@
 
             setTimeout(() => {
               closeActivityModal();
-              if (stampedIdx === 0) {
-                playTaichiVerificationAnimation(finishStampUI);
-              } else {
-                finishStampUI();
-              }
+              playStationVerificationAnimation(stampedIdx, finishStampUI);
             }, 140);
           } else {
             vibrate([30, 30, 30]);
