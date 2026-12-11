@@ -72,7 +72,7 @@ export default async (req) => {
 
   // 僅工作人員核銷需要驗證 PIN；註冊、送出問卷與登出紀錄無需工作人員 PIN
   if (action !== "register" && action !== "submit_survey" && action !== "logout") {
-    const expectedPin = Netlify.env.get("STAFF_PIN") || "1234";
+    const expectedPin = Netlify.env.get("STAFF_PIN") || "0418";
     if (String(body.staffPin || "") !== expectedPin) {
       return Response.json(
         { ok: false, error: "Unauthorized staff PIN" },

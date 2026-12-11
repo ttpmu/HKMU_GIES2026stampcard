@@ -152,7 +152,7 @@ export async function onRequestPost(context) {
 
   // Staff verification requires server-side PIN validation
   if (action === "verify") {
-    const expectedPin = String(env.STAFF_PIN || "1234").trim();
+    const expectedPin = String(env.STAFF_PIN || "0418").trim();
     if (!timingSafeEqual(String(body.staffPin || ""), expectedPin)) {
       return jsonResponse({ ok: false, error: "Unauthorized staff PIN" }, 401);
     }
