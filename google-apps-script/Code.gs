@@ -154,6 +154,9 @@ function doPost(e) {
     assertHeaders(sheet, RECORD_HEADERS);
     getOrCreateQuestionSheet();
 
+    if (action === "list_records") {
+      return handleListRecords(sheet);
+    }
     if (action === "register") {
       return handleRegister(sheet, rec);
     }
@@ -178,6 +181,59 @@ function doPost(e) {
 // ============================================================
 // Action handlers
 // ============================================================
+
+function handleListRecords(sheet) {
+  var lastRow = sheet.getLastRow();
+  var rows = [];
+  var stats = {
+    total: 0,
+    completed: 0,
+    partialGift: 0,
+    loggedOut: 0,
+    inProgress: 0
+  };
+
+  if (lastRow > 1) {
+    var raw = sheet.getRange(2, 1, lastRow - 1, RECORD_HEADERS.length).getDisplayValues();
+    for (var i = 0; i < raw.length; i++) {
+      var r = raw[i];
+      var serial = String(r[0] || "").trim();
+      var name   = String(r[2] || "").trim();
+      if (!serial && !name) continue;
+
+      var status = String(r[12] || "").trim() || STATUS_IN_PROGRESS;
+      stats.total++;
+      if (status === STATUS_COMPLETED) stats.completed++;
+      else if (status === STATUS_PARTIAL_GIFT) stats.partialGift++;
+      else if (status === STATUS_LOGGED_OUT) stats.loggedOut++;
+      else stats.inProgress++;
+
+      rows.push({
+        serial: serial,
+        registeredAt: String(r[1] || ""),
+        name: name,
+        gender: String(r[3] || ""),
+        age: String(r[4] || ""),
+        progress: String(r[5] || ""),
+        stamp1: String(r[6] || ""),
+        stamp2: String(r[7] || ""),
+        stamp3: String(r[9] || ""),
+        verifiedAt: String(r[11] || ""),
+        status: status
+      });
+    }
+  }
+
+  writeAudit("list_records", "", "ok", "count=" + rows.length);
+
+  return jsonOutput({
+    ok: true,
+    action: "list_records",
+    updatedAt: formatNow(),
+    stats: stats,
+    rows: rows
+  });
+}
 
 function handleRegister(sheet, rec) {
   var name    = sanitizeName(rec.name);

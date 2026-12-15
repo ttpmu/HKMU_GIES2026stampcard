@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>職員專用 · 參加者數據紀錄 (Booth A418)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: "Huninn", "Zen Maru Gothic", "Microsoft JhengHei", sans-serif;
+      background: #F1F8FA;
+      color: #0E4E5A;
+      line-height: 1.45;
+    }
+
+    .top-brand-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: #FFFFFF;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid #E3EFF2;
+      box-shadow: 0 2px 10px rgba(14, 78, 90, 0.06);
+    }
+
+    .top-brand-bar img {
+      max-height: 36px;
+      width: auto;
+      display: block;
+    }
+
+    .page-wrap {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 18px 14px 36px;
+    }
+
+    /* ================= LOGIN LOCK CARD ================= */
+    .lock-card {
+      max-width: 420px;
+      margin: 28px auto 0;
+      background: #FFFFFF;
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 18px 46px rgba(14, 78, 90, 0.14);
+      border: 1px solid #D7EBF0;
+    }
+
+    .lock-head {
+      background: linear-gradient(155deg, #0B4B57 0%, #136777 65%, #1E8C94 100%);
+      color: #FFFFFF;
+      text-align: center;
+      padding: 24px 20px;
+    }
+
+    .lock-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #DDFBF1;
+      margin-bottom: 10px;
+    }
+
+    .lock-title {
+      font-size: 20px;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+
+    .lock-sub {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    .lock-form {
+      padding: 22px 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .pw-input {
+      width: 100%;
+      padding: 13px 46px 13px 14px;
+      border-radius: 14px;
+      border: 2px solid #D5E8EE;
+      background: #F8FCFD;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      color: #0E4E5A;
+      outline: none;
+    }
+
+    .pw-input:focus {
+      border-color: #249AD9;
+      background: #FFFFFF;
+    }
+
+    .toggle-pw-btn {
+      position: absolute;
+      right: 10px;
+      border: none;
+      background: transparent;
+      color: #4D737D;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 6px;
+    }
+
+    .error-msg {
+      font-size: 13px;
+      font-weight: 700;
+      color: #D64545;
+      min-height: 18px;
+      text-align: center;
+    }
+
+    .primary-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      background: linear-gradient(135deg, #249AD9, #3DC2A1);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(36, 154, 217, 0.25);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .privacy-note {
+      font-size: 11.5px;
+      color: #62828B;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    /* ================= DASHBOARD VIEW ================= */
+    .hidden { display: none !important; }
+
+    .dash-header {
+      background: linear-gradient(155deg, #0B4B57 0%, #136777 65%, #1E8C94 100%);
+      color: #FFFFFF;
+      border-radius: 22px;
+      padding: 18px 18px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 10px 26px rgba(11, 75, 87, 0.16);
+    }
+
+    .dash-title {
+      font-size: 19px;
+      font-weight: 900;
+    }
+
+    .dash-updated {
+      font-size: 12px;
+      color: #CFF8EC;
+      margin-top: 2px;
+    }
+
+    .dash-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      border-radius: 12px;
+      padding: 8px 13px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .chip-btn.danger {
+      background: rgba(235, 87, 87, 0.25);
+      border-color: rgba(255, 175, 175, 0.48);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: #FFFFFF;
+      border-radius: 16px;
+      padding: 12px 14px;
+      border: 1px solid #DCEDF2;
+      box-shadow: 0 4px 12px rgba(14, 78, 90, 0.05);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #5A7B84;
+      margin-bottom: 4px;
+    }
+
+    .stat-val {
+      font-size: 24px;
+      font-weight: 900;
+      color: #0D4E5B;
+    }
+
+    .stat-card.done .stat-val { color: #118A68; }
+    .stat-card.partial .stat-val { color: #C7770A; }
+    .stat-card.out .stat-val { color: #C94A4A; }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .search-input,
+    .status-select {
+      flex: 1 1 180px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      border: 1.5px solid #CFE3E9;
+      background: #FFFFFF;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: #0E4E5A;
+      outline: none;
+    }
+
+    .records-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rec-card {
+      background: #FFFFFF;
+      border-radius: 18px;
+      padding: 14px 15px;
+      border: 1px solid #DCEDF2;
+      box-shadow: 0 4px 12px rgba(14, 78, 90, 0.05);
+    }
+
+    .rec-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .rec-id-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .serial-pill {
+      background: #0E5462;
+      color: #9BF7D9;
+      font-size: 13px;
+      font-weight: 900;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .rec-name {
+      font-size: 16px;
+      font-weight: 900;
+      color: #0E4E5A;
+    }
+
+    .rec-meta {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #557882;
+    }
+
+    .status-badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status-done { background: #E6F9F2; color: #0F7B5E; border: 1px solid #AEEBD4; }
+    .status-partial { background: #FFF5E4; color: #9F5B07; border: 1px solid #F6D293; }
+    .status-out { background: #FDECEC; color: #B83939; border: 1px solid #F5BABA; }
+    .status-active { background: #EAF5FA; color: #167294; border: 1px solid #BFE1EE; }
+
+    .rec-details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 6px 12px;
+      font-size: 12.5px;
+      color: #365C66;
+      background: #F6FBFD;
+      border-radius: 12px;
+      padding: 9px 11px;
+    }
+
+    .rec-details strong {
+      color: #0E4E5A;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      background: #FFFFFF;
+      border-radius: 18px;
+      color: #5F8089;
+      font-weight: 700;
+      border: 1px dashed #C7E0E7;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-brand-bar">
+    <img src="./assets/hkmu-nhs-logo.png" alt="香港都會大學 護理及健康學院" />
+  </div>
+
+  <main class="page-wrap">
+    <!-- LOCKED LOGIN VIEW -->
+    <section class="lock-card" id="lockView">
+      <div class="lock-head">
+        <span class="lock-badge">Booth A418 · 職員內部專用</span>
+        <h1 class="lock-title">參加者數據即時查看頁</h1>
+        <p class="lock-sub">樂齡科技博覽活動2026（已加密連線保護）</p>
+      </div>
+      <form class="lock-form" id="loginForm" autocomplete="off">
+        <div class="input-wrap">
+          <input
+            type="password"
+            id="staffPasswordInput"
+            class="pw-input"
+            placeholder="請輸入職員查看專用密碼"
+            autocomplete="off"
+            required
+          />
+          <button type="button" class="toggle-pw-btn" id="togglePwBtn">顯示</button>
+        </div>
+        <div class="error-msg" id="loginError"></div>
+        <button type="submit" class="primary-btn" id="unlockBtn">解鎖查看即時資料</button>
+        <p class="privacy-note">為保障參加者個人資料安全，密碼不會儲存於裝置中；檢視完畢請按「鎖定頁面」或關閉分頁。</p>
+      </form>
+    </section>
+
+    <!-- UNLOCKED DASHBOARD VIEW -->
+    <section class="hidden" id="dashView">
+      <header class="dash-header">
+        <div>
+          <h1 class="dash-title">參加者即時紀錄（Booth A418）</h1>
+          <div class="dash-updated" id="updatedAtText">最後更新：-</div>
+        </div>
+        <div class="dash-actions">
+          <button type="button" class="chip-btn" id="refreshBtn">重新整理</button>
+          <button type="button" class="chip-btn" id="exportCsvBtn">下載 CSV</button>
+          <button type="button" class="chip-btn danger" id="lockBtn">鎖定頁面</button>
+        </div>
+      </header>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">總人數</div>
+          <div class="stat-val" id="statTotal">0</div>
+        </div>
+        <div class="stat-card done">
+          <div class="stat-label">已完成</div>
+          <div class="stat-val" id="statCompleted">0</div>
+        </div>
+        <div class="stat-card partial">
+          <div class="stat-label">未完成但已取紀念品</div>
+          <div class="stat-val" id="statPartial">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">進行中</div>
+          <div class="stat-val" id="statProgress">0</div>
+        </div>
+        <div class="stat-card out">
+          <div class="stat-label">未完成(用戶已登出)</div>
+          <div class="stat-val" id="statLoggedOut">0</div>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" id="searchInput" class="search-input" placeholder="搜尋用戶編號或名稱..." autocomplete="off" />
+        <select id="statusFilter" class="status-select" aria-label="篩選狀態">
+          <option value="">全部狀態</option>
+          <option value="已完成">已完成</option>
+          <option value="未完成但已取紀念品">未完成但已取紀念品</option>
+          <option value="進行中">進行中</option>
+          <option value="未完成(用戶已登出)">未完成(用戶已登出)</option>
+        </select>
+      </div>
+
+      <div class="records-list" id="recordsList"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const lockView = document.getElementById("lockView");
+      const dashView = document.getElementById("dashView");
+      const loginForm = document.getElementById("loginForm");
+      const pwInput = document.getElementById("staffPasswordInput");
+      const togglePwBtn = document.getElementById("togglePwBtn");
+      const loginError = document.getElementById("loginError");
+      const unlockBtn = document.getElementById("unlockBtn");
+
+      const updatedAtText = document.getElementById("updatedAtText");
+      const statTotal = document.getElementById("statTotal");
+      const statCompleted = document.getElementById("statCompleted");
+      const statPartial = document.getElementById("statPartial");
+      const statProgress = document.getElementById("statProgress");
+      const statLoggedOut = document.getElementById("statLoggedOut");
+      const searchInput = document.getElementById("searchInput");
+      const statusFilter = document.getElementById("statusFilter");
+      const recordsList = document.getElementById("recordsList");
+      const refreshBtn = document.getElementById("refreshBtn");
+      const exportCsvBtn = document.getElementById("exportCsvBtn");
+      const lockBtn = document.getElementById("lockBtn");
+
+      // Password & records live strictly in memory (never saved to localStorage)
+      let sessionPassword = "";
+      let allRows = [];
+
+      togglePwBtn.addEventListener("click", () => {
+        const isPw = pwInput.type === "password";
+        pwInput.type = isPw ? "text" : "password";
+        togglePwBtn.textContent = isPw ? "隱藏" : "顯示";
+      });
+
+      function statusBadgeClass(status) {
+        if (status === "已完成") return "status-done";
+        if (status === "未完成但已取紀念品") return "status-partial";
+        if (status === "未完成(用戶已登出)") return "status-out";
+        return "status-active";
+      }
+
+      function getFilteredRows() {
+        const q = searchInput.value.trim().toLowerCase();
+        const st = statusFilter.value;
+        return allRows.filter((row) => {
+          if (st && row.status !== st) return false;
+          if (q) {
+            const hay = `${row.serial} ${row.name} ${row.gender} ${row.age}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function makeDetailItem(label, val) {
+        const div = document.createElement("div");
+        const strong = document.createElement("strong");
+        strong.textContent = label + "：";
+        div.appendChild(strong);
+        div.appendChild(document.createTextNode(val || "-"));
+        return div;
+      }
+
+      function renderRows() {
+        const list = getFilteredRows();
+        recordsList.textContent = "";
+
+        if (!list.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = allRows.length ? "找不到符合條件的參加者紀錄" : "目前尚未有參加者紀錄";
+          recordsList.appendChild(empty);
+          return;
+        }
+
+        // Display newest participant first
+        for (let i = list.length - 1; i >= 0; i--) {
+          const row = list[i];
+          const card = document.createElement("article");
+          card.className = "rec-card";
+
+          const top = document.createElement("div");
+          top.className = "rec-top";
+
+          const idName = document.createElement("div");
+          idName.className = "rec-id-name";
+
+          const serialPill = document.createElement("span");
+          serialPill.className = "serial-pill";
+          serialPill.textContent = "#" + (row.serial || "---");
+
+          const nameEl = document.createElement("span");
+          nameEl.className = "rec-name";
+          nameEl.textContent = row.name || "-";
+
+          const metaEl = document.createElement("span");
+          metaEl.className = "rec-meta";
+          metaEl.textContent = `${row.gender || "-"} · ${row.age ? row.age + "歲" : "未填年齡"} · 進度 ${row.progress || "0/3"}`;
+
+          idName.appendChild(serialPill);
+          idName.appendChild(nameEl);
+          idName.appendChild(metaEl);
+
+          const badge = document.createElement("span");
+          badge.className = "status-badge " + statusBadgeClass(row.status);
+          badge.textContent = row.status || "進行中";
+
+          top.appendChild(idName);
+          top.appendChild(badge);
+          card.appendChild(top);
+
+          const details = document.createElement("div");
+          details.className = "rec-details";
+          details.appendChild(makeDetailItem("註冊時間", row.registeredAt));
+          details.appendChild(makeDetailItem("太極", row.stamp1 || "尚未蓋章"));
+          details.appendChild(makeDetailItem("太極電玩問卷", row.stamp2 || "尚未蓋章"));
+          details.appendChild(makeDetailItem("問卷二", row.stamp3 || "尚未蓋章"));
+          details.appendChild(makeDetailItem("換領確認時間", row.verifiedAt || "尚未確認"));
+          card.appendChild(details);
+
+          recordsList.appendChild(card);
+        }
+      }
+
+      async function loadRecords(password) {
+        const res = await fetch("/api/staff-records", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || "無法載入資料");
+        }
+        allRows = Array.isArray(data.rows) ? data.rows : [];
+        const s = data.stats || {};
+        statTotal.textContent = String(s.total ?? allRows.length);
+        statCompleted.textContent = String(s.completed ?? 0);
+        statPartial.textContent = String(s.partialGift ?? 0);
+        statProgress.textContent = String(s.inProgress ?? 0);
+        statLoggedOut.textContent = String(s.loggedOut ?? 0);
+        updatedAtText.textContent = "最後更新：" + (data.updatedAt || "-");
+        renderRows();
+      }
+
+      loginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const pw = pwInput.value.trim();
+        if (!pw) return;
+        loginError.textContent = "";
+        unlockBtn.disabled = true;
+        unlockBtn.textContent = "驗證中...";
+        try {
+          await loadRecords(pw);
+          sessionPassword = pw;
+          pwInput.value = "";
+          lockView.classList.add("hidden");
+          dashView.classList.remove("hidden");
+        } catch (err) {
+          loginError.textContent = err && err.message ? err.message : "密碼錯誤或連線失敗";
+        } finally {
+          unlockBtn.disabled = false;
+          unlockBtn.textContent = "解鎖查看即時資料";
+        }
+      });
+
+      refreshBtn.addEventListener("click", async () => {
+        if (!sessionPassword) return;
+        refreshBtn.disabled = true;
+        refreshBtn.textContent = "載入中...";
+        try {
+          await loadRecords(sessionPassword);
+        } catch (err) {
+          alert(err && err.message ? err.message : "更新失敗");
+        } finally {
+          refreshBtn.disabled = false;
+          refreshBtn.textContent = "重新整理";
+        }
+      });
+
+      function csvCell(value) {
+        let str = String(value ?? "");
+        if (/^[=+@\t\r]/.test(str) || (/^-/.test(str) && str.length > 1 && !/^-\d+(\.\d+)?$/.test(str))) {
+          str = "'" + str;
+        }
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+
+      exportCsvBtn.addEventListener("click", () => {
+        const headers = [
+          "用戶編號", "註冊時間", "名稱", "性別", "年齡", "印花進度",
+          "印花1(太極)時間", "印花2(太極電玩問卷)時間", "印花3(問卷二)時間",
+          "人員認證時間", "狀態"
+        ];
+        const rows = getFilteredRows().map((r) => [
+          r.serial, r.registeredAt, r.name, r.gender, r.age, r.progress,
+          r.stamp1, r.stamp2, r.stamp3, r.verifiedAt, r.status
+        ]);
+        const csv = "\uFEFF" + headers.map(csvCell).join(",") + "\r\n" +
+          rows.map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "HKMU_GIES2026_StaffRecords.csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      lockBtn.addEventListener("click", () => {
+        sessionPassword = "";
+        allRows = [];
+        recordsList.textContent = "";
+        searchInput.value = "";
+        statusFilter.value = "";
+        dashView.classList.add("hidden");
+        lockView.classList.remove("hidden");
+        pwInput.focus();
+      });
+
+      searchInput.addEventListener("input", renderRows);
+      statusFilter.addEventListener("change", renderRows);
+    })();
+  </script>
+</body>
+</html>
