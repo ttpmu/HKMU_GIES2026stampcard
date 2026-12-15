@@ -3184,7 +3184,7 @@
               id="userNameInput"
               class="text-input"
               maxlength="30"
-              autocomplete="name"
+              autocomplete="off"
               placeholder="請輸入您的姓名或稱呼"
             />
             <span class="field-error-msg" id="nameErrorMsg">請輸入您的名稱</span>
@@ -3548,7 +3548,7 @@
             id="editNameInput"
             class="text-input"
             maxlength="30"
-            autocomplete="name"
+            autocomplete="off"
             placeholder="請輸入您的姓名或稱呼"
           />
           <span class="field-error-msg" id="editNameErrorMsg">名稱不能空白</span>
@@ -4002,10 +4002,10 @@
             },
             {
               key: "survey1",
-              shortName: "太極電玩調查",
-              caption: "太極電玩調查",
+              shortName: "太極電玩問卷",
+              caption: "太極電玩問卷",
               title: "太極電玩問卷蓋印",
-              desc: "請完成現場太極電玩調查，並出示此畫面由工作人員輸入 4 位數內部密碼完成蓋印。",
+              desc: "請完成現場太極電玩問卷，並出示此畫面由工作人員輸入 4 位數內部密碼完成蓋印。",
               completeBtn: "人員密碼認證"
             },
             {
@@ -4024,7 +4024,7 @@
           rulesTitleMain: "攤位印花及換領詳情",
           rulesTitleSub: "",
           rules: [
-            "完成「太極」、「太極電子遊戲調查」及「問卷二」三個指定項目後，請向現場工作人員出示此頁面，由職員輸入密碼蓋印。",
+            "完成「太極」、「太極電玩問卷」及「問卷二」三個指定項目後，請向現場工作人員出示此頁面，由職員輸入密碼蓋印。",
             "每次蓋印時，系統均會自動記錄時間，並綁定閣下的專屬參加者編號作活動統計。",
             "儲齊三個印花後，請向攤位職員出示此畫面輸入密碼確認，即可領取精美禮品乙份。"
           ],
@@ -4108,7 +4108,7 @@
             "年齡",
             "印花進度",
             "印花1(太極)時間",
-            "印花2(太極電玩調查)時間",
+            "印花2(太極電玩問卷)時間",
             "印花3(問卷二)時間",
             "人員認證時間",
             "狀態"
@@ -4133,7 +4133,7 @@
           taichiAnimSub: "太極印花已為您蓋上",
           stationAnims: [
             { title: "太極核對完成 ✨", sub: "太極印花已為您蓋上" },
-            { title: "太極電玩問卷完成 ✨", sub: "太極電玩調查印花已為您蓋上" },
+            { title: "太極電玩問卷完成 ✨", sub: "太極電玩問卷印花已為您蓋上" },
             { title: "問卷二核對完成 ✨", sub: "問卷二印花已為您蓋上" }
           ],
           mascotIdle: "開始儲印仔啦！",
@@ -6577,17 +6577,16 @@
         });
       }
 
-      function saveRecordToLocalVerifiedLog(record) {
+      // 資料安全與私隱保護：清除本機殘留之歷史參加者個人資料，不長期囤積於共用裝置瀏覽器
+      function clearLegacyLocalPersonalLogs() {
         try {
-          const existing = JSON.parse(localStorage.getItem(VERIFIED_LOG_KEY) || "[]");
-          existing.push(record);
-          localStorage.setItem(VERIFIED_LOG_KEY, JSON.stringify(existing));
+          localStorage.removeItem(VERIFIED_LOG_KEY);
         } catch (_) {}
       }
 
       async function syncRecordToBackendCsvDrive(record) {
         const dict = t();
-        saveRecordToLocalVerifiedLog(record);
+        clearLegacyLocalPersonalLogs();
 
         if (!hasBackendApi()) {
           enqueuePendingSync("verify", record);
@@ -7377,6 +7376,7 @@
       });
 
       // Initialize app
+      clearLegacyLocalPersonalLogs();
       initGenderAvatars();
       initStampSlots();
       syncUI();
