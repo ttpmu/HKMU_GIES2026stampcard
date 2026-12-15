@@ -3809,10 +3809,9 @@
       <div class="staff-step" id="verifiedDoneStep">
         <div class="modal-header">
           <div>
-            <h2 class="modal-title" id="doneModalTitle">核銷認證完成</h2>
-            <p class="modal-subtitle" id="doneModalSub">已完成核銷確認</p>
+            <h2 class="modal-title" id="doneModalTitle">獎賞換領完成</h2>
           </div>
-          <button type="button" class="close-icon-btn" data-close-verify aria-label="關閉視窗">
+          <button type="button" class="close-icon-btn" data-close-verify aria-label="關閉">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
@@ -3821,10 +3820,10 @@
 
         <div class="thanks-hero-card">
           <img src="./assets/bird.png" alt="" class="thanks-hero-bird" />
-          <h3 class="thanks-hero-title" id="doneThanksTitle">感謝參與本次活動！</h3>
-          <p class="thanks-hero-desc" id="doneThanksDesc">您的印花進度與各印花蓋印時間皆已完整記錄，感謝參與本次活動！</p>
+          <h3 class="thanks-hero-title" id="doneThanksTitle">多謝參與今次活動！</h3>
+          <p class="thanks-hero-desc" id="doneThanksDesc">你的印花進度已完整記錄，多謝支持！</p>
           <div class="sync-status-pill is-sending" id="backendSyncStatus">
-            <span id="backendSyncText">資料上傳中...</span>
+            <span id="backendSyncText">資料上載中...</span>
           </div>
         </div>
 
@@ -3859,7 +3858,7 @@
             </svg>
             <span data-staff-reset-text>重設印花卡</span>
           </button>
-          <button type="button" class="modal-btn modal-btn-secondary" data-close-verify id="doneCloseBtn">關閉視窗</button>
+          <button type="button" class="modal-btn modal-btn-secondary" data-close-verify id="doneCloseBtn">關閉</button>
         </div>
       </div>
 
@@ -4080,12 +4079,13 @@
           staffResetConfirmToast: "請工作人員於 4 秒內再次點擊確認重設",
           staffResetDoneToast: "已重設印花卡，可由下一位參加者使用",
           closeBtn: "關閉視窗",
-          doneModalTitle: "核銷認證完成",
-          doneModalSub: "已完成核銷確認",
-          doneThanksTitle: "感謝參與本次活動！",
-          doneThanksDesc: "您的印花進度與各印花蓋印時間皆已完整記錄，感謝參與本次活動！",
+          doneCloseBtn: "關閉",
+          doneModalTitle: "獎賞換領完成",
+          doneModalSub: "",
+          doneThanksTitle: "多謝參與今次活動！",
+          doneThanksDesc: "你的印花進度已完整記錄，多謝支持！",
           syncPendingLocal: "離線暫存本機（連線後自動補傳）",
-          syncSending: "資料上傳中...",
+          syncSending: "資料上載中...",
           syncSuccess: "已記錄 ✓",
           syncFallback: "暫時離線 · 未上傳至雲端",
           offlineFallbackHint: "網路暫時不穩，資料已安全暫存於本機（恢復連線後會自動補傳），您亦可點擊重試或由工作人員下載 CSV 備份。",
@@ -4261,12 +4261,13 @@
           staffResetConfirmToast: "Staff: tap Reset again within 4s to confirm",
           staffResetDoneToast: "Stamp card reset for the next participant",
           closeBtn: "Close",
-          doneModalTitle: "Verification Completed",
-          doneModalSub: "Verification confirmed",
-          doneThanksTitle: "Thank you for participating in this event!",
-          doneThanksDesc: "Your stamp progress and timestamps have been fully recorded. Thank you for participating!",
+          doneCloseBtn: "Close",
+          doneModalTitle: "Reward Redeemed",
+          doneModalSub: "",
+          doneThanksTitle: "Thank you for joining!",
+          doneThanksDesc: "Your stamp progress has been recorded. Thank you for your support!",
           syncPendingLocal: "Saved offline (will auto-sync when online)",
-          syncSending: "Syncing...",
+          syncSending: "Uploading...",
           syncSuccess: "Recorded ✓",
           syncFallback: "Offline · Not uploaded yet",
           offlineFallbackHint: "Network is currently unavailable. Data is safely saved locally and will auto-upload once online, or staff can retry / download a CSV backup.",
@@ -5395,13 +5396,13 @@
 
         // Step 3: Done Screen texts
         doneModalTitleEl.textContent = dict.doneModalTitle;
-        doneModalSubEl.textContent = dict.doneModalSub;
+        if (doneModalSubEl) doneModalSubEl.textContent = dict.doneModalSub;
         doneThanksTitleEl.textContent = dict.doneThanksTitle;
         doneThanksDescEl.textContent = dict.doneThanksDesc;
         if (offlineFallbackHintEl) offlineFallbackHintEl.textContent = dict.offlineFallbackHint;
         if (retrySyncBtnTextEl) retrySyncBtnTextEl.textContent = dict.retrySyncBtn;
         downloadCsvBackupTextEl.textContent = dict.downloadCsvBackup;
-        doneCloseBtn.textContent = dict.closeBtn;
+        doneCloseBtn.textContent = dict.doneCloseBtn || dict.closeBtn;
 
         // Update all reset buttons inside verify modal
         document.querySelectorAll("[data-staff-reset-text]").forEach((el) => {
