@@ -17,33 +17,38 @@
     body {
       min-height: 100vh;
       font-family: "Huninn", "Zen Maru Gothic", "Microsoft JhengHei", sans-serif;
-      background: linear-gradient(160deg, #E8F5F8 0%, #D9EFF0 55%, #EBF7F4 100%);
+      background: linear-gradient(160deg, #E4F3F6 0%, #D4ECEE 55%, #E7F6F2 100%);
       color: #0E4E5A;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px 16px;
-      gap: 18px;
+      padding: 22px 16px;
+      gap: 14px;
     }
 
+    /* ================= POSTER CARD (DEFAULT: RICH BLUE-GREEN BACKGROUND) ================= */
     .poster-card {
       width: 100%;
       max-width: 520px;
-      background: #FFFFFF;
       border-radius: 30px;
       overflow: hidden;
-      box-shadow: 0 22px 54px rgba(14, 78, 90, 0.16);
-      border: 1.5px solid rgba(45, 165, 200, 0.22);
+      box-shadow: 0 22px 54px rgba(10, 58, 68, 0.22);
+      border: 1.5px solid rgba(45, 165, 200, 0.28);
+      background: linear-gradient(162deg, #0B4B57 0%, #126575 42%, #1C8994 76%, #31ABA2 100%);
+      position: relative;
+      transition: background 0.3s ease;
     }
 
     .poster-brand-bar {
+      position: relative;
+      z-index: 3;
       background: #FFFFFF;
-      padding: 16px 24px 14px;
+      padding: 15px 24px 13px;
       display: flex;
       align-items: center;
       justify-content: center;
-      border-bottom: 1px solid #EAF3F5;
+      border-bottom: 1px solid rgba(14, 80, 91, 0.08);
     }
 
     .poster-brand-bar img {
@@ -52,12 +57,42 @@
       display: block;
     }
 
+    .poster-canvas {
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Soft ambient glow orbs on blue-green theme */
+    .poster-canvas::before {
+      content: "";
+      position: absolute;
+      top: -60px;
+      right: -50px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(114, 240, 205, 0.22) 0%, rgba(114, 240, 205, 0) 70%);
+      pointer-events: none;
+    }
+
+    .poster-canvas::after {
+      content: "";
+      position: absolute;
+      bottom: -70px;
+      left: -50px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(74, 195, 240, 0.22) 0%, rgba(74, 195, 240, 0) 70%);
+      pointer-events: none;
+    }
+
     .poster-header {
-      background: linear-gradient(155deg, #0C4B56 0%, #126270 60%, #187A85 100%);
+      position: relative;
+      z-index: 2;
       color: #FFFFFF;
       text-align: center;
-      padding: 22px 20px 26px;
-      position: relative;
+      padding: 20px 20px 10px;
     }
 
     .poster-title-row {
@@ -82,6 +117,7 @@
       font-size: 22px;
       font-weight: 900;
       letter-spacing: 0.04em;
+      text-shadow: 0 2px 10px rgba(6, 36, 43, 0.25);
     }
 
     .booth-pill {
@@ -90,43 +126,46 @@
       gap: 6px;
       padding: 6px 16px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.16);
       border: 1px solid rgba(255, 255, 255, 0.34);
       font-size: 14px;
       font-weight: 800;
-      color: #DDFBF1;
+      color: #E3FFF6;
       letter-spacing: 0.05em;
     }
 
     .poster-body {
-      padding: 26px 24px 28px;
+      position: relative;
+      z-index: 2;
+      padding: 16px 24px 26px;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 16px;
+      gap: 15px;
     }
 
     .scan-headline {
       font-size: 21px;
       font-weight: 900;
-      color: #0D4E5B;
+      color: #FFFFFF;
       line-height: 1.35;
+      text-shadow: 0 2px 8px rgba(6, 36, 43, 0.22);
     }
 
     .scan-sub {
       font-size: 13.5px;
       font-weight: 700;
-      color: #4D737D;
+      color: #C7F8EC;
       margin-top: -10px;
     }
 
     .qr-frame {
-      padding: 14px;
-      border-radius: 24px;
+      padding: 15px;
+      border-radius: 26px;
       background: #FFFFFF;
-      border: 3px solid #35B6C8;
-      box-shadow: 0 12px 30px rgba(24, 122, 133, 0.14);
+      border: 3px solid rgba(164, 245, 224, 0.85);
+      box-shadow: 0 16px 36px rgba(6, 38, 46, 0.28);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -136,29 +175,30 @@
       width: 260px;
       height: 260px;
       display: block;
-      image-rendering: pixelated;
     }
 
     .url-caption {
       font-size: 12.5px;
-      font-weight: 700;
-      color: #167796;
-      background: #EFF9FC;
-      padding: 6px 14px;
+      font-weight: 800;
+      color: #E4FFF7;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 6px 15px;
       border-radius: 999px;
       word-break: break-all;
     }
 
     .steps-box {
       width: 100%;
-      background: #F5FBFD;
-      border: 1px solid #D9ECF1;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.7);
       border-radius: 18px;
       padding: 14px 16px;
       text-align: left;
       display: flex;
       flex-direction: column;
       gap: 8px;
+      box-shadow: 0 10px 24px rgba(6, 38, 46, 0.16);
     }
 
     .step-item {
@@ -167,7 +207,7 @@
       gap: 9px;
       font-size: 13.5px;
       line-height: 1.45;
-      color: #1F4E59;
+      color: #104955;
       font-weight: 700;
     }
 
@@ -186,9 +226,132 @@
       margin-top: 1px;
     }
 
-    .actions-bar {
+    /* ================= THEME 2: SOFT AQUA MINT BACKGROUND ================= */
+    .poster-card.theme-mint {
+      background: linear-gradient(165deg, #DDF4F7 0%, #CEEFE8 55%, #E4F8F2 100%);
+    }
+
+    .poster-card.theme-mint .poster-header {
+      background: linear-gradient(155deg, #0C4B56 0%, #126270 60%, #187A85 100%);
+      padding-bottom: 22px;
+    }
+
+    .poster-card.theme-mint .scan-headline {
+      color: #0D4E5B;
+      text-shadow: none;
+    }
+
+    .poster-card.theme-mint .scan-sub {
+      color: #356772;
+    }
+
+    .poster-card.theme-mint .qr-frame {
+      border-color: #35B6C8;
+      box-shadow: 0 12px 28px rgba(14, 78, 90, 0.14);
+    }
+
+    .poster-card.theme-mint .url-caption {
+      color: #0F6782;
+      background: rgba(255, 255, 255, 0.85);
+      border-color: #B4E0E8;
+    }
+
+    .poster-card.theme-mint .steps-box {
+      background: rgba(255, 255, 255, 0.92);
+      border-color: #C7E7EC;
+      box-shadow: 0 6px 16px rgba(14, 78, 90, 0.08);
+    }
+
+    /* ================= THEME 3: CLASSIC WHITE BACKGROUND ================= */
+    .poster-card.theme-white {
+      background: #FFFFFF;
+    }
+
+    .poster-card.theme-white .poster-canvas::before,
+    .poster-card.theme-white .poster-canvas::after {
+      display: none;
+    }
+
+    .poster-card.theme-white .poster-header {
+      background: linear-gradient(155deg, #0C4B56 0%, #126270 60%, #187A85 100%);
+      padding-bottom: 22px;
+    }
+
+    .poster-card.theme-white .scan-headline {
+      color: #0D4E5B;
+      text-shadow: none;
+    }
+
+    .poster-card.theme-white .scan-sub {
+      color: #4D737D;
+    }
+
+    .poster-card.theme-white .qr-frame {
+      border-color: #35B6C8;
+      box-shadow: 0 12px 28px rgba(24, 122, 133, 0.14);
+    }
+
+    .poster-card.theme-white .url-caption {
+      color: #167796;
+      background: #EFF9FC;
+      border-color: transparent;
+    }
+
+    .poster-card.theme-white .steps-box {
+      background: #F5FBFD;
+      border-color: #D9ECF1;
+      box-shadow: none;
+    }
+
+    /* ================= NON-PRINTABLE TOOLBAR ================= */
+    .toolbar-wrap {
       width: 100%;
       max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .theme-picker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .theme-pill {
+      border: 1.5px solid #B7DCE4;
+      background: #FFFFFF;
+      color: #0E505B;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s ease;
+    }
+
+    .theme-pill.active {
+      border-color: #16869B;
+      background: #0E5663;
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(14, 86, 99, 0.22);
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(0, 0, 0, 0.15);
+      display: inline-block;
+    }
+
+    .actions-bar {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
@@ -267,6 +430,12 @@
         page-break-inside: avoid;
       }
 
+      .poster-canvas {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+
       .poster-brand-bar {
         padding: 4.5mm 6mm 4mm;
       }
@@ -276,7 +445,12 @@
       }
 
       .poster-header {
-        padding: 5.5mm 5mm 6mm;
+        padding: 5.5mm 5mm 3mm;
+      }
+
+      .poster-card.theme-mint .poster-header,
+      .poster-card.theme-white .poster-header {
+        padding-bottom: 5.5mm;
       }
 
       .poster-title-row {
@@ -303,8 +477,8 @@
 
       .poster-body {
         flex: 1;
-        padding: 6mm 6.5mm 6.5mm;
-        gap: 3.8mm;
+        padding: 4.5mm 6.5mm 6mm;
+        gap: 3.5mm;
         justify-content: space-between;
       }
 
@@ -338,6 +512,7 @@
         padding: 3.5mm 4.2mm;
         border-radius: 4.5mm;
         gap: 2.2mm;
+        box-shadow: none;
       }
 
       .step-item {
@@ -352,60 +527,94 @@
         font-size: 8.5pt;
       }
 
-      .actions-bar {
+      .toolbar-wrap {
         display: none !important;
       }
     }
   </style>
 </head>
 <body>
-  <main class="poster-card">
+  <main class="poster-card theme-teal" id="posterCard">
     <div class="poster-brand-bar">
       <img src="./assets/hkmu-nhs-logo.png" alt="香港都會大學 護理及健康學院" />
     </div>
 
-    <header class="poster-header">
-      <div class="poster-title-row">
-        <img src="./assets/cloud.png" alt="" class="cloud" />
-        <h1 class="poster-title">樂齡科技博覽活動2026</h1>
-        <img src="./assets/bird.png" alt="" class="bird" />
-      </div>
-      <div>
-        <span class="booth-pill">攤位 Booth A418 · 電子印花卡</span>
-      </div>
-    </header>
-
-    <section class="poster-body">
-      <h2 class="scan-headline">手機掃描 QR Code 立即參加！</h2>
-      <p class="scan-sub">Scan with your phone camera to start collecting stamps</p>
-
-      <div class="qr-frame">
-        <img src="./assets/gies2026-qrcode.svg" alt="樂齡科技博覽活動2026 電子印花卡 QR Code" />
-      </div>
-
-      <div class="url-caption">https://hkmu-gies2026stampcard.pages.dev</div>
-
-      <div class="steps-box">
-        <div class="step-item">
-          <span class="step-num">1</span>
-          <span>掃描上方 QR Code，填寫基本資料開啟個人電子印花卡。</span>
+    <div class="poster-canvas">
+      <header class="poster-header">
+        <div class="poster-title-row">
+          <img src="./assets/cloud.png" alt="" class="cloud" />
+          <h1 class="poster-title">樂齡科技博覽活動2026</h1>
+          <img src="./assets/bird.png" alt="" class="bird" />
         </div>
-        <div class="step-item">
-          <span class="step-num">2</span>
-          <span>完成「太極」、「太極電玩問卷」及「問卷二」，向職員出示畫面蓋印。</span>
+        <div>
+          <span class="booth-pill">攤位 Booth A418 · 電子印花卡</span>
         </div>
-        <div class="step-item">
-          <span class="step-num">3</span>
-          <span>儲齊三個印花即可於攤位換領精美紀念品乙份！</span>
+      </header>
+
+      <section class="poster-body">
+        <h2 class="scan-headline">手機掃描 QR Code 立即參加！</h2>
+        <p class="scan-sub">Scan with your phone camera to start collecting stamps</p>
+
+        <div class="qr-frame">
+          <img src="./assets/gies2026-qrcode.svg" alt="樂齡科技博覽活動2026 電子印花卡 QR Code" />
         </div>
-      </div>
-    </section>
+
+        <div class="url-caption">https://hkmu-gies2026stampcard.pages.dev</div>
+
+        <div class="steps-box">
+          <div class="step-item">
+            <span class="step-num">1</span>
+            <span>掃描上方 QR Code，填寫基本資料開啟個人電子印花卡。</span>
+          </div>
+          <div class="step-item">
+            <span class="step-num">2</span>
+            <span>完成「太極」、「太極電玩問卷」及「問卷二」，向職員出示畫面蓋印。</span>
+          </div>
+          <div class="step-item">
+            <span class="step-num">3</span>
+            <span>儲齊三個印花即可於攤位換領精美紀念品乙份！</span>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 
-  <div class="actions-bar">
-    <button type="button" class="action-btn btn-primary" onclick="window.print()">列印 A5 攤位海報 (148×210mm)</button>
-    <a class="action-btn btn-secondary" href="./assets/gies2026-qrcode.png" download="HKMU_GIES2026_BoothA418_QRCode.png">下載 QR (.png)</a>
-    <a class="action-btn btn-secondary" href="./assets/gies2026-qrcode.svg" download="HKMU_GIES2026_BoothA418_QRCode.svg">下載向量檔 (.svg)</a>
+  <div class="toolbar-wrap">
+    <div class="theme-picker" role="group" aria-label="海報背景配色切換">
+      <button type="button" class="theme-pill active" data-theme="theme-teal">
+        <span class="swatch" style="background: linear-gradient(135deg, #0B4B57, #2DA7A0);"></span>
+        藍綠漸層大背景
+      </button>
+      <button type="button" class="theme-pill" data-theme="theme-mint">
+        <span class="swatch" style="background: linear-gradient(135deg, #DDF4F7, #BFECE2);"></span>
+        柔和淺藍綠
+      </button>
+      <button type="button" class="theme-pill" data-theme="theme-white">
+        <span class="swatch" style="background: #FFFFFF;"></span>
+        經典白底
+      </button>
+    </div>
+
+    <div class="actions-bar">
+      <button type="button" class="action-btn btn-primary" onclick="window.print()">列印 A5 攤位海報 (148×210mm)</button>
+      <a class="action-btn btn-secondary" href="./assets/gies2026-qrcode.png" download="HKMU_GIES2026_BoothA418_QRCode.png">下載 QR (.png)</a>
+      <a class="action-btn btn-secondary" href="./assets/gies2026-qrcode.svg" download="HKMU_GIES2026_BoothA418_QRCode.svg">下載向量檔 (.svg)</a>
+    </div>
   </div>
+
+  <script>
+    (function () {
+      const card = document.getElementById("posterCard");
+      const btns = document.querySelectorAll(".theme-pill[data-theme]");
+      btns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.theme;
+          card.classList.remove("theme-teal", "theme-mint", "theme-white");
+          card.classList.add(target);
+          btns.forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
