@@ -107,11 +107,22 @@ export async function onRequestPost(context) {
       );
     }
 
+    const sheetUrl = String(env.GOOGLE_SHEET_VIEW_URL || "").trim();
+    const rawRows = Array.isArray(parsed.rows) ? parsed.rows : [];
+    const normalizedRows = rawRows.map((row) => {
+      const st = String(row && row.status ? row.status : "").trim();
+      return {
+        ...row,
+        status: (!st || st === "進行中") ? "未完成" : st
+      };
+    });
+
     return jsonResponse({
       ok: true,
       updatedAt: parsed.updatedAt || "",
+      sheetUrl,
       stats: parsed.stats || { total: 0, completed: 0, partialGift: 0, loggedOut: 0, inProgress: 0 },
-      rows: Array.isArray(parsed.rows) ? parsed.rows : []
+      rows: normalizedRows
     });
   } catch {
     return jsonResponse({ ok: false, error: "Failed to load records from Google Sheets" }, 502);

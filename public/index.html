@@ -6556,7 +6556,8 @@
           const res = await fetch(API_SYNC_ENDPOINT, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "logout", record: logoutRecord })
+            body: JSON.stringify({ action: "logout", record: logoutRecord }),
+            keepalive: true
           });
           const data = await res.json().catch(() => null);
           if (res.ok && data && data.ok) {
